@@ -9,25 +9,25 @@
 <meta content="Yaroslav Rosomakho" name="author">
 <meta content="Hannes Tschofenig" name="author">
 <meta content="
-       The increasing prevalence of cloud computing and micro service architectures has led to the rise of complex software functions being built and deployed as workloads, where a workload is defined as software executing for a specific purpose, potentially comprising one or more running instances.  This document discusses an architecture for designing and standardizing protocols and payloads for conveying workload identity and security context information. 
+       The increasing prevalence of cloud computing and microservice architectures has led to the rise of complex software functions being built and deployed as workloads, where a workload is defined as software executing for a specific purpose, potentially comprising one or more running instances.  This document discusses an architecture for designing and standardizing protocols and payloads for conveying workload identity and security context information. 
     " name="description">
-<meta content="xml2rfc 3.34.1" name="generator">
+<meta content="xml2rfc 3.35.0" name="generator">
 <meta content="Internet-Draft" name="keyword">
 <meta content="draft-ietf-wimse-arch-latest" name="ietf.draft">
 <!-- Generator version information:
-  xml2rfc 3.34.1
-    Python 3.14.8
-    ConfigArgParse 1.8.0
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.2
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
-    lxml 6.1.1
+    lxml 6.2.1
     natsort 8.4.0
-    platformdirs 4.13.4
+    platformdirs 4.14.9
     pycountry 24.6.1
-    PyYAML 6.0.3
-    requests 2.33.1
-    wcwidth 0.9.2
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
 -->
 <link href="draft-ietf-wimse-arch.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1028,7 +1028,7 @@ svg {
   & :is([stroke="white"], [stroke^="#fff"]) {
     stroke: var(--background-color);
   }
-  & :is([fill="black"], [fill^="#000"], :not([fill])) {
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
     fill: var(--text-color);
   }
   & :is([fill="white"], [fill^="#fff"]) {
@@ -1043,11 +1043,11 @@ svg {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">WIMSE Architecture</td>
-<td class="right">October 2026</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Salowey, et al.</td>
-<td class="center">Expires 4 May 2027</td>
+<td class="center">Expires 11 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1060,12 +1060,12 @@ svg {
 <dd class="internet-draft">draft-ietf-wimse-arch-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-10-31" class="published">31 October 2026</time>
+<time datetime="2026-12-08" class="published">8 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Informational</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-05-04">4 May 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-11">11 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1086,7 +1086,7 @@ svg {
 <h1 id="title">Workload Identity in a Multi System Environment (WIMSE) Architecture</h1>
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
-<p id="section-abstract-1">The increasing prevalence of cloud computing and micro service architectures has led to the rise of complex software functions being built and deployed as workloads, where a workload is defined as software executing for a specific purpose, potentially comprising one or more running instances.  This document discusses an architecture for designing and standardizing protocols and payloads for conveying workload identity and security context information.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+<p id="section-abstract-1">The increasing prevalence of cloud computing and microservice architectures has led to the rise of complex software functions being built and deployed as workloads, where a workload is defined as software executing for a specific purpose, potentially comprising one or more running instances.  This document discusses an architecture for designing and standardizing protocols and payloads for conveying workload identity and security context information.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
 <section class="note rfcEditorRemove" id="section-note.1">
       <h2 id="name-discussion-venues">
@@ -1118,7 +1118,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 4 May 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 11 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1288,7 +1288,7 @@ svg {
       <h2 id="name-introduction">
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
-<p id="section-1-1">The increasing prevalence of cloud computing and micro service architectures has led to the rise of complex software functions being built and deployed as systems composed of workloads, where a workload is defined as a logical software entity that executes for a specific purpose and may be represented at runtime by one or more workload instances.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-1">The increasing prevalence of cloud computing and microservice architectures has led to the rise of complex software functions being built and deployed as systems composed of workloads, where a workload is defined as a logical software entity that executes for a specific purpose and may be represented at runtime by one or more workload instances.<a href="#section-1-1" class="pilcrow">¶</a></p>
 <p id="section-1-2">Workloads are provisioned with identity credentials when they start and may also receive trust anchors and security context information. They use these credentials to authenticate communications and use identity and context information to make authorization decisions.<a href="#section-1-2" class="pilcrow">¶</a></p>
 <p id="section-1-3">This architecture considers two credential formats: X.509 certificates, commonly used with Transport Layer Security (TLS), and JSON Web Tokens (JWTs), used at the application layer. The choice depends on the application and security context.<a href="#section-1-3" class="pilcrow">¶</a></p>
 <p id="section-1-4">When invoked, a workload may need to interact with other workloads. <span>[<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span> illustrates an externally facing endpoint invoked using a conventional authorization mechanism, such as an OAuth 2.0 access token. Security context associated with that authorization may need to be passed along the call chain.<a href="#section-1-4" class="pilcrow">¶</a></p>
@@ -1305,79 +1305,69 @@ svg {
 described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
 appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
 <p id="section-2-2">This document uses the following terms:<a href="#section-2-2" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-2-3.1">
-          <p id="section-2-3.1.1">Workload<a href="#section-2-3.1.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-2-4">A workload is an independently addressable and executable software entity that typically interacts with other parts of a larger system. It is a logical entity and need not correspond to a single running process. It may be implemented by one or more workload instances and may expose, consume, or participate in one or more services. Examples include microservices, containers, virtual machines (VMs), or serverless functions.<a href="#section-2-4" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-2-5.1">
-          <p id="section-2-5.1.1">Workload Instance<a href="#section-2-5.1.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-2-6">A workload instance is a single running instantiation of a workload, such as a container, a VM, or a serverless invocation. Its lifetime can range from a fraction of a second to handle a single request to months or years for database services or machine learning training jobs. The number of instances of a workload may vary over time due to scaling, failover, or orchestration.<a href="#section-2-6" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-2-7.1">
-          <p id="section-2-7.1.1">Service<a href="#section-2-7.1.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-2-8">A service is a function, API, or capability exposed to other entities. A service may be implemented by a single workload, by multiple workload instances of the same workload, or by multiple workloads acting together. A service can have a stable identity that is distinct from the identity of any particular workload instance. When this document refers to service authentication or service authorization, it refers to authentication or authorization of the workload identity used to represent that service in a particular deployment.<a href="#section-2-8" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-2-9.1">
-          <p id="section-2-9.1.1">Application System<a href="#section-2-9.1.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-2-10">An application system is a set of workloads, services, gateways, credential services, and related infrastructure that together implement an application or application function. An application system may be contained within a single trust domain or may interact with services in other trust domains.<a href="#section-2-10" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-2-11.1">
-          <p id="section-2-11.1.1">Security Context<a href="#section-2-11.1.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-2-12">A security context provides information needed for a workload to perform its function, often for authorization, accounting, or auditing. It may include user information, software and hardware information, or information about the request and its prior processing. Different pieces of context information may originate from different sources.<a href="#section-2-12" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-2-13.1">
-          <p id="section-2-13.1.1">Identity Proxy<a href="#section-2-13.1.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-2-14">The identity proxy is an intermediary that can inspect, replace or augment workload identity and security context information. A transparent network service such as a security gateway may act as an identity proxy, or the role can be implemented in a service performing explicit connection processing, such as an ingress gateway or a Content Delivery Network (CDN) service. The identity proxy <span class="bcp14">MAY</span> introduce additional context based on source identifier, communication properties and administrative policy. This context <span class="bcp14">MAY</span> be communicated as a transaction token <span>[<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span>.<a href="#section-2-14" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-2-15.1">
-          <p id="section-2-15.1.1">Remote Attestation<a href="#section-2-15.1.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-2-16">The term "attestation", as defined in <span>[<a href="#RFC9683" class="cite xref">RFC9683</a>]</span>, refers to the process of generating and evaluating remote attestation Evidence. <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> describes Evidence and the different communication patterns.<a href="#section-2-16" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-2-17.1">
-          <p id="section-2-17.1.1">Workload Identity Credential<a href="#section-2-17.1.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-2-18">A credential that contains a workload identifier (<span>[<a href="#WIMSE-ID" class="cite xref">WIMSE-ID</a>]</span>) used for service to service authentication. The credential may be bound to a cryptographic key and may require that the presenter provide proof of possession of the secret key material. Examples of such credentials include Workload Identity Certificates and the Workload Identity Token defined in <span>[<a href="#I-D.ietf-wimse-s2s-protocol" class="cite xref">I-D.ietf-wimse-s2s-protocol</a>]</span>. Deployments may also deploy bearer tokens as workload identity credentials to interoperate with legacy systems that do not support credentials bound to keys.<a href="#section-2-18" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-2-19.1">
-          <p id="section-2-19.1.1">Trust Domain<a href="#section-2-19.1.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-2-20">A trust domain is an administrative scope for workload identities. It defines an identity namespace and common policies for issuing and validating workload identity credentials. Credential issuance within a trust domain is managed by one or more authorized issuers. This scope is analogous to a Kerberos realm <span>[<a href="#RFC4120" class="cite xref">RFC4120</a>]</span>, but does not require a particular credential format or a single issuer. Trust domain identifiers are described in <a href="#trust-domain" class="auto internal xref">Section 3.1.1</a>.<a href="#section-2-20" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-2-21.1">
-          <p id="section-2-21.1.1">Issuer<a href="#section-2-21.1.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-2-22">An issuer is an entity that issues workload identity credentials, such as Workload Identity Tokens or Workload Identity Certificates, on behalf of one or more trust domains. For JWT-based credentials, this corresponds to the issuer role described in <span>[<a href="#RFC9901" class="cite xref">RFC9901</a>]</span>. An issuer is a logical entity that may be implemented by multiple service instances and may use multiple signing keys. Its signing keys are distinct from the workload keys used to prove possession of workload identity credentials.<a href="#section-2-22" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-2-23.1">
-          <p id="section-2-23.1.1">Trust Anchor<a href="#section-2-23.1.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-2-24">A trust anchor is a public key and associated data that a relying party explicitly accepts as authoritative for validating credentials within a defined scope, following the terminology in <span>[<a href="#RFC9397" class="cite xref">RFC9397</a>]</span> and <span>[<a href="#RFC6024" class="cite xref">RFC6024</a>]</span>. It can be used to verify credential signatures directly or to validate certificate paths. The associated data constrains the purposes and identity namespaces for which the key is authoritative.<a href="#section-2-24" class="pilcrow">¶</a></p>
-<p id="section-2-25">Trust anchor information can be represented by an X.509 certificate, including a self-signed certificate, or by a raw public key with associated metadata. A securely provisioned cryptographic hash can identify the trusted certificate or public key. In that case, the relying party also needs to obtain the complete certificate or public key and verify it against the hash before using it for signature validation. A key, certificate, or hash does not establish trust by itself: its use for the intended trust domain and purpose must be explicitly authorized through trusted configuration. A certificate's self-signature does not provide that authorization.<a href="#section-2-25" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-2-26.1">
-          <p id="section-2-26.1.1">Relying Party<a href="#section-2-26.1.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-2-27">A relying party is an entity that validates a workload identity credential and relies on the resulting authenticated identity. This role can be performed by a workload, a gateway, or another component acting on behalf of a workload.<a href="#section-2-27" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-2-3">
+        <dt id="section-2-3.1">Workload:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.2">
+          <p id="section-2-3.2.1">A workload is an independently addressable and executable software entity that typically interacts with other parts of a larger system. It is a logical entity and need not correspond to a single running process. It may be implemented by one or more workload instances and may expose, consume, or participate in one or more services. Examples include microservices, containers, virtual machines (VMs), or serverless functions.<a href="#section-2-3.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.3">Workload Instance:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.4">
+          <p id="section-2-3.4.1">A workload instance is a single running instantiation of a workload, such as a container, a VM, or a serverless invocation. Its lifetime can range from a fraction of a second to handle a single request to months or years for database services or machine learning training jobs. The number of instances of a workload may vary over time due to scaling, failover, or orchestration.<a href="#section-2-3.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.5">Service:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.6">
+          <p id="section-2-3.6.1">A service is a function, API, or capability exposed to other entities. A service may be implemented by a single workload, by multiple workload instances of the same workload, or by multiple workloads acting together. A service can have a stable identity that is distinct from the identity of any particular workload instance. When this document refers to service authentication or service authorization, it refers to authentication or authorization of the workload identity used to represent that service in a particular deployment.<a href="#section-2-3.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.7">Application System:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.8">
+          <p id="section-2-3.8.1">An application system is a set of workloads, services, gateways, credential services, and related infrastructure that together implement an application or application function. An application system may be contained within a single trust domain or may interact with services in other trust domains.<a href="#section-2-3.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.9">Security Context:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.10">
+          <p id="section-2-3.10.1">A security context provides information needed for a workload to perform its function, often for authorization, accounting, or auditing. It may include user information, software and hardware information, or information about the request and its prior processing. Different pieces of context information may originate from different sources.<a href="#section-2-3.10.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.11">Identity Proxy:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.12">
+          <p id="section-2-3.12.1">The identity proxy is an intermediary that can inspect, replace or augment workload identity and security context information. A transparent network service such as a security gateway may act as an identity proxy, or the role can be implemented in a service performing explicit connection processing, such as an ingress gateway or a Content Delivery Network (CDN) service. The identity proxy <span class="bcp14">MAY</span> introduce additional context based on source identifier, communication properties and administrative policy. This context <span class="bcp14">MAY</span> be communicated as a transaction token <span>[<a href="#I-D.ietf-oauth-transaction-tokens" class="cite xref">I-D.ietf-oauth-transaction-tokens</a>]</span>.<a href="#section-2-3.12.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.13">Remote Attestation:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.14">
+          <p id="section-2-3.14.1">The term "attestation", as defined in <span>[<a href="#RFC9683" class="cite xref">RFC9683</a>]</span>, refers to the process of generating and evaluating remote attestation Evidence. <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> describes Evidence and the different communication patterns.<a href="#section-2-3.14.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.15">Workload Identity Credential:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.16">
+          <p id="section-2-3.16.1">A credential that contains a workload identifier (<span>[<a href="#WIMSE-ID" class="cite xref">WIMSE-ID</a>]</span>) used for workload-to-workload authentication. The Workload Identity Certificate (WIC) and Workload Identity Token (WIT) defined in <span>[<a href="#WIMSE-CREDS" class="cite xref">WIMSE-CREDS</a>]</span> bind a workload identifier to a public key. Their protocol bindings require proof of possession of the corresponding private key. Deployments may also accept legacy bearer credentials for interoperability, but these do not provide the same proof-of-possession guarantees. WITs always require proof of possession.<a href="#section-2-3.16.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.17">Trust Domain:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.18">
+          <p id="section-2-3.18.1">A trust domain is an administrative scope for workload identities. It defines an identity namespace and common policies for issuing and validating workload identity credentials. Credential issuance within a trust domain is managed by one or more authorized issuers. This scope is analogous to a Kerberos realm <span>[<a href="#RFC4120" class="cite xref">RFC4120</a>]</span>, but does not require a particular credential format or a single issuer. Trust domain identifiers are described in <a href="#trust-domain" class="auto internal xref">Section 3.1.1</a>.<a href="#section-2-3.18.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.19">Issuer:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.20">
+          <p id="section-2-3.20.1">An issuer is an entity that issues workload identity credentials, such as Workload Identity Tokens or Workload Identity Certificates, on behalf of one or more trust domains. For JWT-based credentials, this corresponds to the issuer role described in <span>[<a href="#RFC9901" class="cite xref">RFC9901</a>]</span>. Identifier assignment and credential issuance may be performed by different components under the trust domain's policy. An issuer is a logical entity that may be implemented by multiple service instances and may use multiple signing keys. Its signing keys are distinct from the workload keys used to prove possession of workload identity credentials.<a href="#section-2-3.20.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.21">Trust Anchor:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.22">
+          <p id="section-2-3.22.1">A trust anchor is a public key and associated data that a relying party explicitly accepts as authoritative for validating credentials within a defined scope, following the terminology in <span>[<a href="#RFC9397" class="cite xref">RFC9397</a>]</span> and <span>[<a href="#RFC6024" class="cite xref">RFC6024</a>]</span>. It can be used to verify credential signatures directly or to validate certificate paths. The associated data constrains the purposes and identity namespaces for which the key is authoritative.<a href="#section-2-3.22.1" class="pilcrow">¶</a></p>
+<p id="section-2-3.22.2">Trust anchor information can be represented by an X.509 certificate, including a self-signed certificate, or by a raw public key with associated metadata. A securely provisioned cryptographic hash can identify the trusted certificate or public key. In that case, the relying party also needs to obtain the complete certificate or public key and verify it against the hash before using it for signature validation. A key, certificate, or hash does not establish trust by itself: its use for the intended trust domain and purpose must be explicitly authorized through trusted configuration. A certificate's self-signature does not provide that authorization.<a href="#section-2-3.22.2" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.23">Relying Party:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.24">
+          <p id="section-2-3.24.1">A relying party is an entity that uses verified identity or security information to make an application decision. For workload authentication, it validates a workload identity credential and relies on the authenticated identity. This role can be performed by a workload, a gateway, or another component acting on behalf of a workload.<a href="#section-2-3.24.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
 </section>
 </div>
 <div id="architecture">
@@ -1390,14 +1380,14 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
         <h3 id="name-workload-identity-concepts">
 <a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-workload-identity-concepts" class="section-name selfRef">Workload Identity Concepts</a>
         </h3>
-<p id="section-3.1-1">The workload identity architecture consists of three basic building blocks: a trust domain, a workload identifier, and identity credentials. These components are sufficient for establishing authentication, authorization and accounting processes. More complex workload identity constructs can be created from these basic building blocks.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+<p id="section-3.1-1">The workload identity architecture consists of three basic building blocks: a trust domain, a workload identifier, and identity credentials. These components provide the identity information used in authentication, authorization, and accounting processes. More complex workload identity constructs can be created from these basic building blocks.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
 <div id="trust-domain">
 <section id="section-3.1.1">
           <h4 id="name-trust-domain">
 <a href="#section-3.1.1" class="section-number selfRef">3.1.1. </a><a href="#name-trust-domain" class="section-name selfRef">Trust Domain</a>
           </h4>
 <p id="section-3.1.1-1">Trust domain identifiers <span class="bcp14">SHOULD</span> be fully qualified domain names associated with the organization administering the trust domain. This naming convention helps to avoid identifier collisions; a domain name alone does not establish trust.<a href="#section-3.1.1-1" class="pilcrow">¶</a></p>
-<p id="section-3.1.1-2">Each relying party <span class="bcp14">MUST</span> associate a trust domain with the issuers authorized to issue credentials for that domain and with the corresponding trust anchors and constraints. For Workload Identity Tokens, trusted public keys can be represented as a JWK Set <span>[<a href="#RFC7517" class="cite xref">RFC7517</a>]</span>. For Workload Identity Certificates, trust anchors are used to validate X.509 certification paths. A credential <span class="bcp14">MUST</span> be validated using only the trust anchors associated with the trust domain named in its workload identifier, subject to the configured scope of each issuer and key. This mapping and any updates <span class="bcp14">MUST</span> be obtained through a secure mechanism that provides authenticity, integrity, and freshness.<a href="#section-3.1.1-2" class="pilcrow">¶</a></p>
+<p id="section-3.1.1-2">Each relying party <span class="bcp14">MUST</span> associate a trust domain with the issuers authorized to issue credentials for that domain and with the corresponding trust anchors and constraints. For Workload Identity Tokens, trusted public keys can be represented as a JSON Web Key (JWK) Set <span>[<a href="#RFC7517" class="cite xref">RFC7517</a>]</span>. For Workload Identity Certificates, trust anchors are used to validate X.509 certification paths. A credential <span class="bcp14">MUST</span> be validated using only the trust anchors associated with the trust domain named in its workload identifier, subject to the configured scope of each issuer and key. This mapping and any updates <span class="bcp14">MUST</span> be obtained through a secure mechanism that provides authenticity, integrity, and freshness.<a href="#section-3.1.1-2" class="pilcrow">¶</a></p>
 <p id="section-3.1.1-3">A single organization may define multiple trust domains for different purposes. Each trust domain must have a unique domain identifier. Workload identifiers are scoped within a trust domain as specified in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-identifier-04#section-4.3" class="relref">Section 4.3</a> of [<a href="#WIMSE-ID" class="cite xref">WIMSE-ID</a>]</span>. Identifiers that differ by trust domain represent distinct workload identities, even if the same underlying workload holds credentials in both domains.<a href="#section-3.1.1-3" class="pilcrow">¶</a></p>
 <div id="relationships-among-trust-domains-issuers-and-trust-anchors">
 <section id="section-3.1.1.1">
@@ -1504,10 +1494,9 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
           <h4 id="name-workload-identifier">
 <a href="#section-3.1.2" class="section-number selfRef">3.1.2. </a><a href="#name-workload-identifier" class="section-name selfRef">Workload Identifier</a>
           </h4>
-<p id="section-3.1.2-1">A workload identifier is a Uniform Resource Identifier (URI) that uniquely names a workload within a trust domain and is carried in workload identity credentials. Its format, syntax, comparison rules, and validation requirements are defined in <span>[<a href="#WIMSE-ID" class="cite xref">WIMSE-ID</a>]</span>.<a href="#section-3.1.2-1" class="pilcrow">¶</a></p>
-<p id="section-3.1.2-2">In addition the URI <span class="bcp14">MUST</span> include an authority that identifies the trust domain within which the identifier is scoped. The trust domain <span class="bcp14">SHOULD</span> be a fully qualified domain name belonging to the organization defining the trust domain to help provide uniqueness for the trust domain identifier. The scheme and scheme specific part are not defined by this specification. An example of an identifier format that conforms to this definition can be found in <span>[<a href="#SPIFFE-ID" class="cite xref">SPIFFE-ID</a>]</span>.<a href="#section-3.1.2-2" class="pilcrow">¶</a></p>
-<p id="section-3.1.2-3">Two credentials containing the same workload identifier value represent the same workload only when validated under the same trust domain and issuer trust configuration.<a href="#section-3.1.2-3" class="pilcrow">¶</a></p>
-<p id="section-3.1.2-4">A workload identifier <span class="bcp14">MAY</span> represent a logical workload, a service implemented by one or more workloads, or a specific workload instance, depending on deployment policy. Relying parties <span class="bcp14">MUST</span> interpret the identifier according to the identity semantics defined by the issuing trust domain.<a href="#section-3.1.2-4" class="pilcrow">¶</a></p>
+<p id="section-3.1.2-1">A workload identifier is a Uniform Resource Identifier (URI) that uniquely names a workload within a trust domain and is carried in workload identity credentials. Its format, syntax, comparison rules, and validation requirements are defined in <span>[<a href="#WIMSE-ID" class="cite xref">WIMSE-ID</a>]</span>. An example of an identifier format that conforms to this definition can be found in <span>[<a href="#SPIFFE-ID" class="cite xref">SPIFFE-ID</a>]</span>.<a href="#section-3.1.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.1.2-2">Two credentials containing the same workload identifier value represent the same workload only when validated under the same trust domain and issuer trust configuration.<a href="#section-3.1.2-2" class="pilcrow">¶</a></p>
+<p id="section-3.1.2-3">A workload identifier <span class="bcp14">MAY</span> represent a logical workload, a service implemented by one or more workloads, or a specific workload instance, depending on deployment policy. Relying parties <span class="bcp14">MUST</span> interpret the identifier according to the identity semantics defined by the issuing trust domain.<a href="#section-3.1.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="workload-identity-credentials">
@@ -1515,20 +1504,12 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
           <h4 id="name-workload-identity-credentia">
 <a href="#section-3.1.3" class="section-number selfRef">3.1.3. </a><a href="#name-workload-identity-credentia" class="section-name selfRef">Workload Identity Credentials</a>
           </h4>
-<p id="section-3.1.3-1">An agent provisions the identity credentials to the workload. These credentials are represented in the form of JWT tokens and/or X.509 certificates.<a href="#section-3.1.3-1" class="pilcrow">¶</a></p>
-<p id="section-3.1.3-2">JWT bearer tokens are presented to another party as a proof of identity. They may be signed to prevent forgery, however since these credentials are often not bound to other information it is possible that they could be stolen and reused elsewhere. To mitigate these risks and make the token more generally useful the WIMSE architecture defines a workload identity credential that binds a JWT to a cryptographic key.<a href="#section-3.1.3-2" class="pilcrow">¶</a></p>
-<p id="section-3.1.3-3">Both workload identity certificate and workload identity token (WIT) credentials consist of two parts:<a href="#section-3.1.3-3" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-3.1.3-4.1">
-              <p id="section-3.1.3-4.1.1">a certificate or WIT is a signed data structure that contains a public key and identity information<a href="#section-3.1.3-4.1.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-3.1.3-4.2">
-              <p id="section-3.1.3-4.2.1">a corresponding private key<a href="#section-3.1.3-4.2.1" class="pilcrow">¶</a></p>
-</li>
-          </ul>
-<p id="section-3.1.3-5">The workload identity certificate or WIT is presented during authentication, however the private key is kept secret and only used in cryptographic computation to prove that the presenter has access to the private key corresponding to the public key.<a href="#section-3.1.3-5" class="pilcrow">¶</a></p>
-<p id="section-3.1.3-6">The private key associated with a workload identity credential is security-sensitive key material. It may be generated and managed by the workload itself, by an agent, or by the surrounding platform or infrastructure. In all cases, the key material needs to be generated with sufficient entropy, stored securely, protected from unauthorized access, and rotated according to deployment policy.<a href="#section-3.1.3-6" class="pilcrow">¶</a></p>
-<p id="section-3.1.3-7">The appropriate lifetime of a workload identity credential and its associated key pair depends on the deployment model, the sensitivity of the workload, the strength of the key protection mechanism, and the expected lifetime of the workload instance. Generating a new key pair for every request is not generally required and may be impractical. However, deployments <span class="bcp14">SHOULD</span> use bounded credential lifetimes and automated renewal so that workload identity credentials and associated key pairs are periodically replaced and can be retired after suspected compromise.<a href="#section-3.1.3-7" class="pilcrow">¶</a></p>
+<p id="section-3.1.3-1">Workload identity credentials are provisioned directly to a workload or with assistance from an agent or the surrounding platform, as described in <a href="#credential-provisioning" class="auto internal xref">Section 3.4.1</a>.<a href="#section-3.1.3-1" class="pilcrow">¶</a></p>
+<p id="section-3.1.3-2">A WIC is an X.509 certificate and a WIT is a signed JWT, as defined in <span>[<a href="#WIMSE-CREDS" class="cite xref">WIMSE-CREDS</a>]</span>. Each contains a workload identifier and a public key. The corresponding private key is stored securely to prevent unauthorized access.<a href="#section-3.1.3-2" class="pilcrow">¶</a></p>
+<p id="section-3.1.3-3">The workload presents the WIC or WIT during authentication and uses the associated private key to produce a proof of possession. The private key remains secret. The protocol bindings described in <a href="#workload-authentication" class="auto internal xref">Section 3.4.2</a> specify how this proof is produced and verified.<a href="#section-3.1.3-3" class="pilcrow">¶</a></p>
+<p id="section-3.1.3-4">Legacy bearer credentials may be accepted for interoperability. A signature can protect such a credential against undetected modification, but anyone who obtains it may be able to reuse it. WIT-based authentication credentials require a separate proof of possession of the bound private key; they must not be used as bearer credentials.<a href="#section-3.1.3-4" class="pilcrow">¶</a></p>
+<p id="section-3.1.3-5">The private key associated with a workload identity credential is security-sensitive key material. It may be generated and managed by the workload itself, by an agent, or by the surrounding platform or infrastructure. In all cases, the key material needs to be generated with sufficient entropy, stored securely, protected from unauthorized access, and rotated according to deployment policy.<a href="#section-3.1.3-5" class="pilcrow">¶</a></p>
+<p id="section-3.1.3-6">The appropriate lifetime of a workload identity credential and its associated key pair depends on the deployment model, the sensitivity of the workload, the strength of the key protection mechanism, and the expected lifetime of the workload instance. Generating a new key pair for every request is not generally required and may be impractical. However, deployments <span class="bcp14">SHOULD</span> use bounded credential lifetimes and automated renewal so that workload identity credentials and associated key pairs are periodically replaced and can be retired after suspected compromise.<a href="#section-3.1.3-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1547,101 +1528,101 @@ appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶<
 <figure id="figure-1">
             <div id="section-3.2.1-1.1">
               <div class="alignLeft art-svg artwork" id="section-3.2.1-1.1.1">
-<svg xmlns="http://www.w3.org/2000/svg" version="1.1" height="496" width="704" viewBox="0 0 704 496" class="diagram" text-anchor="middle" font-family="monospace" font-size="13px" stroke-linecap="round">
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" height="496" width="560" viewBox="0 0 560 496" class="diagram" text-anchor="middle" font-family="monospace" font-size="13px" stroke-linecap="round">
                   <path d="M 8,176 L 8,240" fill="none" stroke="black"></path>
-                  <path d="M 112,176 L 112,240" fill="none" stroke="black"></path>
-                  <path d="M 168,64 L 168,400" fill="none" stroke="black"></path>
+                  <path d="M 72,176 L 72,240" fill="none" stroke="black"></path>
+                  <path d="M 120,64 L 120,400" fill="none" stroke="black"></path>
+                  <path d="M 136,80 L 136,416" fill="none" stroke="black"></path>
+                  <path d="M 152,32 L 152,64" fill="none" stroke="black"></path>
+                  <path d="M 152,416 L 152,480" fill="none" stroke="black"></path>
+                  <path d="M 168,64 L 168,80" fill="none" stroke="black"></path>
                   <path d="M 184,80 L 184,416" fill="none" stroke="black"></path>
-                  <path d="M 200,32 L 200,64" fill="none" stroke="black"></path>
-                  <path d="M 200,416 L 200,480" fill="none" stroke="black"></path>
-                  <path d="M 216,64 L 216,80" fill="none" stroke="black"></path>
-                  <path d="M 232,80 L 232,416" fill="none" stroke="black"></path>
-                  <path d="M 280,112 L 280,208" fill="none" stroke="black"></path>
-                  <path d="M 280,240 L 280,384" fill="none" stroke="black"></path>
-                  <path d="M 312,80 L 312,96" fill="none" stroke="black"></path>
-                  <path d="M 312,128 L 312,144" fill="none" stroke="black"></path>
-                  <path d="M 312,208 L 312,288" fill="none" stroke="black"></path>
-                  <path d="M 312,352 L 312,368" fill="none" stroke="black"></path>
-                  <path d="M 312,400 L 312,416" fill="none" stroke="black"></path>
-                  <path d="M 376,144 L 376,208" fill="none" stroke="black"></path>
-                  <path d="M 376,288 L 376,352" fill="none" stroke="black"></path>
-                  <path d="M 432,80 L 432,144" fill="none" stroke="black"></path>
-                  <path d="M 432,352 L 432,416" fill="none" stroke="black"></path>
-                  <path d="M 440,208 L 440,288" fill="none" stroke="black"></path>
-                  <path d="M 528,224 L 528,240" fill="none" stroke="black"></path>
-                  <path d="M 528,272 L 528,288" fill="none" stroke="black"></path>
-                  <path d="M 592,112 L 592,224" fill="none" stroke="black"></path>
-                  <path d="M 592,288 L 592,384" fill="none" stroke="black"></path>
-                  <path d="M 648,224 L 648,288" fill="none" stroke="black"></path>
-                  <path d="M 696,32 L 696,480" fill="none" stroke="black"></path>
-                  <path d="M 200,32 L 456,32" fill="none" stroke="black"></path>
-                  <path d="M 576,32 L 696,32" fill="none" stroke="black"></path>
-                  <path d="M 168,64 L 216,64" fill="none" stroke="black"></path>
-                  <path d="M 184,80 L 232,80" fill="none" stroke="black"></path>
-                  <path d="M 312,80 L 432,80" fill="none" stroke="black"></path>
-                  <path d="M 280,112 L 312,112" fill="none" stroke="black"></path>
-                  <path d="M 432,112 L 592,112" fill="none" stroke="black"></path>
-                  <path d="M 312,144 L 368,144" fill="none" stroke="black"></path>
-                  <path d="M 384,144 L 432,144" fill="none" stroke="black"></path>
-                  <path d="M 8,176 L 112,176" fill="none" stroke="black"></path>
-                  <path d="M 112,208 L 160,208" fill="none" stroke="black"></path>
-                  <path d="M 232,208 L 280,208" fill="none" stroke="black"></path>
-                  <path d="M 312,208 L 440,208" fill="none" stroke="black"></path>
-                  <path d="M 528,224 L 648,224" fill="none" stroke="black"></path>
-                  <path d="M 8,240 L 112,240" fill="none" stroke="black"></path>
-                  <path d="M 232,240 L 280,240" fill="none" stroke="black"></path>
-                  <path d="M 440,256 L 528,256" fill="none" stroke="black"></path>
-                  <path d="M 312,288 L 440,288" fill="none" stroke="black"></path>
-                  <path d="M 528,288 L 648,288" fill="none" stroke="black"></path>
-                  <path d="M 312,352 L 368,352" fill="none" stroke="black"></path>
-                  <path d="M 384,352 L 432,352" fill="none" stroke="black"></path>
-                  <path d="M 280,384 L 312,384" fill="none" stroke="black"></path>
-                  <path d="M 432,384 L 592,384" fill="none" stroke="black"></path>
-                  <path d="M 168,400 L 184,400" fill="none" stroke="black"></path>
-                  <path d="M 184,416 L 232,416" fill="none" stroke="black"></path>
-                  <path d="M 312,416 L 432,416" fill="none" stroke="black"></path>
-                  <path d="M 200,480 L 696,480" fill="none" stroke="black"></path>
-                  <polygon class="arrowhead" points="536,256 524,250.4 524,261.6" fill="black" transform="rotate(0,528,256)"></polygon>
-                  <polygon class="arrowhead" points="384,352 372,346.4 372,357.6" fill="black" transform="rotate(90,376,352)"></polygon>
-                  <polygon class="arrowhead" points="384,144 372,138.4 372,149.6" fill="black" transform="rotate(270,376,144)"></polygon>
-                  <polygon class="arrowhead" points="320,384 308,378.4 308,389.6" fill="black" transform="rotate(0,312,384)"></polygon>
-                  <polygon class="arrowhead" points="320,112 308,106.4 308,117.6" fill="black" transform="rotate(0,312,112)"></polygon>
-                  <polygon class="arrowhead" points="168,208 156,202.4 156,213.6" fill="black" transform="rotate(0,160,208)"></polygon>
+                  <path d="M 232,112 L 232,208" fill="none" stroke="black"></path>
+                  <path d="M 232,240 L 232,384" fill="none" stroke="black"></path>
+                  <path d="M 248,80 L 248,96" fill="none" stroke="black"></path>
+                  <path d="M 248,128 L 248,144" fill="none" stroke="black"></path>
+                  <path d="M 248,208 L 248,288" fill="none" stroke="black"></path>
+                  <path d="M 248,352 L 248,368" fill="none" stroke="black"></path>
+                  <path d="M 248,400 L 248,416" fill="none" stroke="black"></path>
+                  <path d="M 312,144 L 312,208" fill="none" stroke="black"></path>
+                  <path d="M 312,288 L 312,352" fill="none" stroke="black"></path>
+                  <path d="M 368,80 L 368,144" fill="none" stroke="black"></path>
+                  <path d="M 368,352 L 368,416" fill="none" stroke="black"></path>
+                  <path d="M 376,208 L 376,288" fill="none" stroke="black"></path>
+                  <path d="M 432,224 L 432,240" fill="none" stroke="black"></path>
+                  <path d="M 432,272 L 432,288" fill="none" stroke="black"></path>
+                  <path d="M 480,112 L 480,224" fill="none" stroke="black"></path>
+                  <path d="M 480,288 L 480,384" fill="none" stroke="black"></path>
+                  <path d="M 536,224 L 536,288" fill="none" stroke="black"></path>
+                  <path d="M 552,32 L 552,480" fill="none" stroke="black"></path>
+                  <path d="M 152,32 L 312,32" fill="none" stroke="black"></path>
+                  <path d="M 432,32 L 552,32" fill="none" stroke="black"></path>
+                  <path d="M 120,64 L 168,64" fill="none" stroke="black"></path>
+                  <path d="M 136,80 L 184,80" fill="none" stroke="black"></path>
+                  <path d="M 248,80 L 368,80" fill="none" stroke="black"></path>
+                  <path d="M 232,112 L 248,112" fill="none" stroke="black"></path>
+                  <path d="M 368,112 L 480,112" fill="none" stroke="black"></path>
+                  <path d="M 248,144 L 304,144" fill="none" stroke="black"></path>
+                  <path d="M 320,144 L 368,144" fill="none" stroke="black"></path>
+                  <path d="M 8,176 L 72,176" fill="none" stroke="black"></path>
+                  <path d="M 72,208 L 112,208" fill="none" stroke="black"></path>
+                  <path d="M 184,208 L 232,208" fill="none" stroke="black"></path>
+                  <path d="M 248,208 L 376,208" fill="none" stroke="black"></path>
+                  <path d="M 432,224 L 536,224" fill="none" stroke="black"></path>
+                  <path d="M 8,240 L 72,240" fill="none" stroke="black"></path>
+                  <path d="M 184,240 L 232,240" fill="none" stroke="black"></path>
+                  <path d="M 376,256 L 432,256" fill="none" stroke="black"></path>
+                  <path d="M 248,288 L 376,288" fill="none" stroke="black"></path>
+                  <path d="M 432,288 L 536,288" fill="none" stroke="black"></path>
+                  <path d="M 248,352 L 304,352" fill="none" stroke="black"></path>
+                  <path d="M 320,352 L 368,352" fill="none" stroke="black"></path>
+                  <path d="M 232,384 L 248,384" fill="none" stroke="black"></path>
+                  <path d="M 368,384 L 480,384" fill="none" stroke="black"></path>
+                  <path d="M 120,400 L 136,400" fill="none" stroke="black"></path>
+                  <path d="M 136,416 L 184,416" fill="none" stroke="black"></path>
+                  <path d="M 248,416 L 368,416" fill="none" stroke="black"></path>
+                  <path d="M 152,480 L 552,480" fill="none" stroke="black"></path>
+                  <polygon class="arrowhead" points="440,256 428,250.4 428,261.6" fill="black" transform="rotate(0,432,256)"></polygon>
+                  <polygon class="arrowhead" points="320,352 308,346.4 308,357.6" fill="black" transform="rotate(90,312,352)"></polygon>
+                  <polygon class="arrowhead" points="320,144 308,138.4 308,149.6" fill="black" transform="rotate(270,312,144)"></polygon>
+                  <polygon class="arrowhead" points="256,384 244,378.4 244,389.6" fill="black" transform="rotate(0,248,384)"></polygon>
+                  <polygon class="arrowhead" points="256,112 244,106.4 244,117.6" fill="black" transform="rotate(0,248,112)"></polygon>
+                  <polygon class="arrowhead" points="120,208 108,202.4 108,213.6" fill="black" transform="rotate(0,112,208)"></polygon>
                   <g class="text">
-                    <text x="480" y="36">Trust</text>
-                    <text x="540" y="36">Boundary</text>
-                    <text x="504" y="100">(3)</text>
-                    <text x="364" y="116">Workload</text>
-                    <text x="408" y="116">1</text>
-                    <text x="208" y="132">G</text>
-                    <text x="208" y="148">a</text>
-                    <text x="208" y="164">t</text>
-                    <text x="208" y="180">e</text>
-                    <text x="400" y="180">(1)</text>
-                    <text x="136" y="196">(2)</text>
-                    <text x="208" y="196">w</text>
-                    <text x="256" y="196">(3)</text>
-                    <text x="32" y="212">App</text>
-                    <text x="76" y="212">Client</text>
-                    <text x="208" y="212">a</text>
-                    <text x="208" y="228">y</text>
-                    <text x="376" y="244">CA/Credential</text>
-                    <text x="488" y="244">(1)</text>
-                    <text x="208" y="260">S</text>
-                    <text x="256" y="260">(4)</text>
-                    <text x="376" y="260">Service</text>
-                    <text x="588" y="260">Workload</text>
-                    <text x="632" y="260">3</text>
-                    <text x="208" y="276">e</text>
-                    <text x="208" y="292">r</text>
-                    <text x="208" y="308">v</text>
-                    <text x="208" y="324">i</text>
-                    <text x="400" y="324">(1)</text>
-                    <text x="208" y="340">c</text>
-                    <text x="208" y="356">e</text>
-                    <text x="496" y="372">(4)</text>
-                    <text x="364" y="388">Workload</text>
-                    <text x="408" y="388">2</text>
+                    <text x="336" y="36">Trust</text>
+                    <text x="396" y="36">Boundary</text>
+                    <text x="416" y="100">(3)</text>
+                    <text x="300" y="116">Workload</text>
+                    <text x="344" y="116">1</text>
+                    <text x="160" y="132">G</text>
+                    <text x="160" y="148">a</text>
+                    <text x="160" y="164">t</text>
+                    <text x="160" y="180">e</text>
+                    <text x="336" y="180">(1)</text>
+                    <text x="40" y="196">App</text>
+                    <text x="96" y="196">(2)</text>
+                    <text x="160" y="196">w</text>
+                    <text x="208" y="196">(3)</text>
+                    <text x="44" y="212">Client</text>
+                    <text x="160" y="212">a</text>
+                    <text x="160" y="228">y</text>
+                    <text x="312" y="244">CA/Credential</text>
+                    <text x="400" y="244">(1)</text>
+                    <text x="160" y="260">S</text>
+                    <text x="208" y="260">(4)</text>
+                    <text x="312" y="260">Service</text>
+                    <text x="476" y="260">Workload</text>
+                    <text x="520" y="260">3</text>
+                    <text x="160" y="276">e</text>
+                    <text x="160" y="292">r</text>
+                    <text x="160" y="308">v</text>
+                    <text x="160" y="324">i</text>
+                    <text x="336" y="324">(1)</text>
+                    <text x="160" y="340">c</text>
+                    <text x="160" y="356">e</text>
+                    <text x="408" y="372">(4)</text>
+                    <text x="300" y="388">Workload</text>
+                    <text x="344" y="388">2</text>
                   </g>
                 </svg><a href="#section-3.2.1-1.1.1" class="pilcrow">¶</a>
 </div>
@@ -1701,13 +1682,13 @@ The client request is typically made over HTTPS, but other protocols may be used
               <p id="section-3.2.1-17.1.1">(3) API request to workload 1<a href="#section-3.2.1-17.1.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-3.2.1-18">The gateway is configured to forward requests to the correct workload.  The gateway often modifies the request to include specific authentication information about the application client and to remove any information that should not be forwarded internally.  The gateway authenticates the workload before forwarding the request.  This authentication usually uses TLS. The target workload may authenticate the gateway using TLS or some other means. As part of servicing the request the workload must make a request to another workload in the system.  In this scenario the workload is making a request to workload 3 over HTTPS.  Workload 1 may be able to authenticate the identity of workload 3 through the TLS protocol to ensure it is making a request of the right party.  Workload 3 will authenticate workload 1 using its workload identity credentials. If the Workload Identity Credentials are workload identity certificates then this can happen through TLS client authentication (mutual TLS). Alternatively, the workloads can use a JWT based authentication mechanism to authenticate one another. Workload 3 can use the authenticated identity of workload 1 to determine which APIs workload 1 is authorized to invoke, and to associated the authenticated identity with logs and other audit information.<a href="#section-3.2.1-18" class="pilcrow">¶</a></p>
+<p id="section-3.2.1-18">The gateway is configured to forward requests to the correct workload.  The gateway often modifies the request to include specific authentication information about the application client and to remove any information that should not be forwarded internally.  The gateway authenticates the workload before forwarding the request.  This authentication usually uses TLS. The target workload may authenticate the gateway using TLS or some other means. As part of servicing the request the workload must make a request to another workload in the system.  In this scenario the workload is making a request to workload 3 over HTTPS.  Workload 1 may be able to authenticate the identity of workload 3 through the TLS protocol to ensure it is making a request of the right party.  Workload 3 will authenticate workload 1 using its workload identity credentials. If the Workload Identity Credentials are workload identity certificates then this can happen through TLS client authentication (mutual TLS). Alternatively, the workloads can use a JWT based authentication mechanism to authenticate one another. Workload 3 can use the authenticated identity of workload 1 to determine which APIs workload 1 is authorized to invoke, and to associate the authenticated identity with logs and other audit information.<a href="#section-3.2.1-18" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.2.1-19.1">
               <p id="section-3.2.1-19.1.1">(4) API request to workload 2<a href="#section-3.2.1-19.1.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-3.2.1-20">Similarly to the previous flow, the gateway may determine that for another API call, the application client's request needs to be handled by workload 2. The case behaves the same as the previous flow except that the gateway may need to authenticate workload 2 before forwarding traffic to it. Workload 3 will then authorize and audit the request based on the authenticated identity of workload 2. Workload 2 and workload 1 may be authorized to use different APIs on workload 3. If workload 1 or 2 makes an API request that it is not authorized for, then workload 3 will reject the request.<a href="#section-3.2.1-20" class="pilcrow">¶</a></p>
+<p id="section-3.2.1-20">Similarly to the previous flow, the gateway may determine that for another API call, the application client's request needs to be handled by workload 2. This case behaves the same as the previous flow, with the gateway authenticating workload 2 before forwarding traffic to it. Workload 3 will then authorize and audit the request based on the authenticated identity of workload 2. Workload 2 and workload 1 may be authorized to use different APIs on workload 3. If workload 1 or 2 makes an API request that it is not authorized for, then workload 3 will reject the request.<a href="#section-3.2.1-20" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="context-and-workload-identity">
@@ -1810,9 +1791,8 @@ Some of the components and interactions have been removed from the previous scen
 This scenario adds a context service component which is responsible for creating security context based on authentication and other calculations. Context can be represented in many ways; it can be a plaintext data structure, a signed data structure such as a JWT or a pointer used to lookup the context as a data structure stored somewhere else. In one common example, creating the context may involve a token exchange converting an OAuth 2.0 access token into a different token format, such as a transaction token,  that is understood by internal services.<a href="#section-3.2.2-3.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.2.2-3.2">
-              <p id="section-3.2.2-3.2.1">(1) Initial Authentication
-In the initial authentication the gateway service obtains credentials it can use with the gateway service. This authentication may involve several steps and may be performed by an external entity such as an identity provider. The authentication process will result in a credential that the gateway service can evaluate. For example, the credential could be an OAuth Access token.
-If the client already has an access token that it can use to authenticate to the gateway, such as an X.509 certificate, then it may skip this step.<a href="#section-3.2.2-3.2.1" class="pilcrow">¶</a></p>
+              <p id="section-3.2.2-3.2.1">(1) Initial Credential Acquisition
+The application client obtains a credential that it can present to the gateway service, such as an OAuth 2.0 access token. This may involve several steps, including authentication by an external identity provider. If the client already has a suitable credential, such as an access token or a TLS client certificate, it can skip this acquisition step.<a href="#section-3.2.2-3.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.2.2-3.3">
               <p id="section-3.2.2-3.3.1">(2) Application Client Request
@@ -1960,7 +1940,7 @@ The workload may need to make requests of other workloads. When making these req
 <a href="#name-external-request-workload-a" class="selfRef">External request workload application system.</a>
             </figcaption></figure>
 </div>
-<p id="section-3.2.3-2">In many applications workloads must make requests of infrastructure or external services that operate as a different trust domain. Steps 5-7 of <a href="#arch-cross" class="auto internal xref">Figure 3</a> involve a generic cross domain pattern as described in <span>[<a href="#I-D.draft-ietf-oauth-identity-chaining" class="cite xref">I-D.draft-ietf-oauth-identity-chaining</a>]</span>. This document refers to a token service which performs a similar functions with respect to token issuance as the authorization service in <span>[<a href="#I-D.draft-ietf-oauth-identity-chaining" class="cite xref">I-D.draft-ietf-oauth-identity-chaining</a>]</span>. The scenario shows some new components described below.
+<p id="section-3.2.3-2">In many applications workloads must make requests of infrastructure or external services that operate in a different trust domain. Steps 5-7 of <a href="#arch-cross" class="auto internal xref">Figure 3</a> involve a generic cross-domain pattern as described in <span>[<a href="#I-D.ietf-oauth-identity-chaining" class="cite xref">I-D.ietf-oauth-identity-chaining</a>]</span>. This document refers to a token service which performs similar functions with respect to token issuance as the authorization server in <span>[<a href="#I-D.ietf-oauth-identity-chaining" class="cite xref">I-D.ietf-oauth-identity-chaining</a>]</span>. The scenario shows some new components described below.
 Components and interactions from previous scenarios are still relevant to this example, but are omitted for simplicity.<a href="#section-3.2.3-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.2.3-3.1">
@@ -1973,7 +1953,7 @@ Components and interactions from previous scenarios are still relevant to this e
               <p id="section-3.2.3-3.3.1">Infrastructure Service - this service is often part of the application, but it is managed by an infrastructure provider and may require different information to access it.<a href="#section-3.2.3-3.3.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.2.3-3.4">
-              <p id="section-3.2.3-3.4.1">External Service - this service is distinct from the application and hosted in a separate trust domain.  This trust domain often has different access requirements that workloads in the internal trust domain.<a href="#section-3.2.3-3.4.1" class="pilcrow">¶</a></p>
+              <p id="section-3.2.3-3.4.1">External Service - this service is distinct from the application and hosted in a separate trust domain.  This trust domain often has different access requirements than workloads in the internal trust domain.<a href="#section-3.2.3-3.4.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-3.2.3-4">Some example interactions in this scenario:<a href="#section-3.2.3-4" class="pilcrow">¶</a></p>
@@ -1991,16 +1971,16 @@ Components and interactions from previous scenarios are still relevant to this e
               <p id="section-3.2.3-5.4.1">(4) Workload 1 contacts Workload 2 to perform an operation. This request is accompanied by a security context as in the other scenarios.<a href="#section-3.2.3-5.4.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.2.3-5.5">
-              <p id="section-3.2.3-5.5.1">(5) Workload 2 determines it needs to communicate with an external service.  In order to gain access to this service it must first obtain a token/credential (t) that it can use externally.  It authenticates to the token service using its workload identity credential (c) and provides security context information.  The token service determines what type of externally usable token to issue to the workload for use with the external token service.<a href="#section-3.2.3-5.5.1" class="pilcrow">¶</a></p>
+              <p id="section-3.2.3-5.5.1">(5) Workload 2 determines it needs to communicate with an external service. In order to gain access to this service it must first obtain a token/credential (t) that it can use externally. It authenticates to the token service using its workload identity credential and provides the security context (c). The token service determines what type of externally usable token to issue to the workload for use with the external token service. Workload authentication is omitted from the diagram for simplicity.<a href="#section-3.2.3-5.5.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.2.3-5.6">
-              <p id="section-3.2.3-5.6.1">(6) Workload 2 uses this new token/credential (t) to request an access token (a) for the external service from the token service.<a href="#section-3.2.3-5.6.1" class="pilcrow">¶</a></p>
+              <p id="section-3.2.3-5.6.1">(6) Workload 2 uses this new token/credential (t) to request an access token (a) for the external service from the external token service.<a href="#section-3.2.3-5.6.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.2.3-5.7">
               <p id="section-3.2.3-5.7.1">(7) Workload 2 uses the access token (a) to access the external service in the other trust domain.<a href="#section-3.2.3-5.7.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-3.2.3-6">There can be variations on cross domain workflows. For example, in step 3 the workload was able to use its Workload Identity Credentials to directly access an infrastructure service. It also may be possible for an workload to request an access token for an external service using its Workload Identity Credentials directly with an external token service.<a href="#section-3.2.3-6" class="pilcrow">¶</a></p>
+<p id="section-3.2.3-6">There can be variations on cross domain workflows. For example, in step 3 the workload was able to use its Workload Identity Credentials to directly access an infrastructure service. It also may be possible for a workload to request an access token for an external service using its Workload Identity Credentials directly with an external token service.<a href="#section-3.2.3-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2092,7 +2072,7 @@ Components and interactions from previous scenarios are still relevant to this e
             <p id="section-3.3-7.2.1">A transport connection is set up for the call. It may use mutual TLS and workload identity certificates, or another transport security mechanism.<a href="#section-3.3-7.2.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-3.3-7.3">
-            <p id="section-3.3-7.3.1">Workload A sends a request to Workload B. This may include application-layer authentication using a Workload Identity Token and proof of possession, as defined in the credentials and protocol documents. Workload B authenticates Workload A.<a href="#section-3.3-7.3.1" class="pilcrow">¶</a></p>
+            <p id="section-3.3-7.3.1">Workload A sends a request to Workload B. This may include application-layer authentication using a Workload Identity Token and proof of possession, as defined in <span>[<a href="#WIMSE-CREDS" class="cite xref">WIMSE-CREDS</a>]</span>, <span>[<a href="#WIMSE-WPT" class="cite xref">WIMSE-WPT</a>]</span>, and <span>[<a href="#WIMSE-HTTPSIG" class="cite xref">WIMSE-HTTPSIG</a>]</span>. Workload B authenticates Workload A.<a href="#section-3.3-7.3.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-3.3-7.4">
             <p id="section-3.3-7.4.1">Workload B authorizes the request. The PEP enforces the decision, optionally consulting a PDP. Policy details and message-level authorization formats are out of scope for this architecture.<a href="#section-3.3-7.4.1" class="pilcrow">¶</a></p>
@@ -2101,7 +2081,7 @@ Components and interactions from previous scenarios are still relevant to this e
             <p id="section-3.3-7.5.1">Workload B returns a response to Workload A, which may be an error or success.<a href="#section-3.3-7.5.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
-<p id="section-3.3-8">Depending on the protocol binding, peer authentication may occur during step (2) at the transport layer, during step (3) at the application layer, or both, as in the other scenarios in this section.<a href="#section-3.3-8" class="pilcrow">¶</a></p>
+<p id="section-3.3-8">Depending on the protocol binding, peer authentication may occur during step (2) at the transport layer, during step (3) at the application layer, or both, as in the scenarios in <a href="#workload-identity-system-scenarios" class="auto internal xref">Section 3.2</a>.<a href="#section-3.3-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="workload-identity-use-cases">
@@ -2109,21 +2089,21 @@ Components and interactions from previous scenarios are still relevant to this e
         <h3 id="name-workload-identity-use-cases">
 <a href="#section-3.4" class="section-number selfRef">3.4. </a><a href="#name-workload-identity-use-cases" class="section-name selfRef">Workload Identity Use Cases</a>
         </h3>
-<div id="bootstrapping-workload-identifiers-and-credentials">
+<div id="credential-provisioning">
 <section id="section-3.4.1">
           <h4 id="name-bootstrapping-workload-iden">
 <a href="#section-3.4.1" class="section-number selfRef">3.4.1. </a><a href="#name-bootstrapping-workload-iden" class="section-name selfRef">Bootstrapping Workload Identifiers and Credentials</a>
           </h4>
-<p id="section-3.4.1-1">Workloads need to obtain credentials before they can fully participate in the WIMSE architecture. The architecture does not specify a particular method for credential provisioning, but this section outlines some concepts involved in this process. WIMSE focuses on credentials that consist of a public token and a private key such as X.509 certificate and Workload Identity Token (WIT). This list is not exhaustive of all the ways provisioning can happen.<a href="#section-3.4.1-1" class="pilcrow">¶</a></p>
+<p id="section-3.4.1-1">Workloads need to obtain credentials before they can fully participate in the WIMSE architecture. The architecture does not specify a particular method for credential provisioning, but this section outlines some concepts involved in this process. WIMSE focuses on signed credentials, such as WICs and WITs, that bind a workload identifier to a public key and are used with a separately managed private key. The following provisioning patterns are illustrative and may be combined.<a href="#section-3.4.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.4.1-2.1">
-              <p id="section-3.4.1-2.1.1">Direct Provisioning - A workload may receive its WIMSE credential when it is initially created. This is typically done using a deployment-specific mechanism that configures both the private and public portions of the credential for the workload. In direct provisioning the workload does not need to go through additional processes to obtain credentials and the credentials can be used immediately, whereas in the other cases more interactions are needed to obtain usable credentials.<a href="#section-3.4.1-2.1.1" class="pilcrow">¶</a></p>
+              <p id="section-3.4.1-2.1.1">Direct Provisioning - A workload may receive its WIMSE credential when it is initially created. A deployment-specific mechanism delivers the credential and its associated private key, or enables access to an authorized signing component. The workload can then use the credential without a separate enrollment exchange.<a href="#section-3.4.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.4.1-2.2">
-              <p id="section-3.4.1-2.2.1">Bootstrap Credentials - A workload may receive a set of bootstrap credentials specific to its deployment mechanism, which are then used by the workload through another process to obtain WIMSE credentials. The workload may use the bootstrap credentials to obtain the private and public parts of the WIMSE credentials, or the workload may generate a private key pair and use the bootstrap credential to authorize an enrollment process to obtain the public credential (X.509 certificate or WIT). <span>[<a href="#I-D.ietf-wimse-workload-identity-practices" class="cite xref">I-D.ietf-wimse-workload-identity-practices</a>]</span> describes some ways workloads can be initially providioned with bootstrap credentials.<a href="#section-3.4.1-2.2.1" class="pilcrow">¶</a></p>
+              <p id="section-3.4.1-2.2.1">Bootstrap Credentials - A workload may receive bootstrap credentials specific to its deployment mechanism and use them to obtain a WIMSE credential and access to its associated private key. Alternatively, the workload may generate a key pair and use the bootstrap credential to authorize enrollment of the public key in a WIC or WIT. <span>[<a href="#I-D.ietf-wimse-workload-identity-practices" class="cite xref">I-D.ietf-wimse-workload-identity-practices</a>]</span> describes some ways workloads can be initially provisioned with bootstrap credentials.<a href="#section-3.4.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.4.1-2.3">
-              <p id="section-3.4.1-2.3.1">Attestation - A workload credential provisioning process may use attestation in addition to or instead of bootstrap credentials. Attestation refers to the process of one peer in a communication (known as an "attester") generating attestation evidence, and providing that to a communication peer -- the "relying party", who may request verification of the supplied evidence from a "verifier". The Remote ATtestation procedureS (RATS) Architecture <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> describes evidence and some of the different communication patterns. Attestation in WIMSE is intentionally defined quite broadly, as it may be implemented in several ways that, while aligned with the definitions and architectures described in <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span>, and here, do not rely on any specific implementation, or any specific communication protocol.  <span>[<a href="#SPIRE" class="cite xref">SPIRE</a>]</span> provides an example outside of the RATS protocol work where attestation processes result in credentials being provisioned both to workloads, and the nodes that host them.<a href="#section-3.4.1-2.3.1" class="pilcrow">¶</a></p>
+              <p id="section-3.4.1-2.3.1">Attestation - Attestation can inform a provisioning decision in addition to, or instead of, other bootstrap mechanisms. An attester generates Evidence about itself or its execution environment. A verifier appraises the Evidence and produces Attestation Results, which a relying party uses when deciding whether to authorize provisioning <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span>. These roles may be co-located. This architecture does not require a particular evidence format, implementation, or attestation protocol. See <span>[<a href="#SPIRE" class="cite xref">SPIRE</a>]</span> for an example of node and workload attestation supporting credential provisioning.<a href="#section-3.4.1-2.3.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.4.1-2.4">
               <p id="section-3.4.1-2.4.1">Agent Assisted Provisioning - In some architectures, several workloads run on the same node that hosts an agent that assists in the credential provisioning process. The example below illustrates one way in which an agent can participate in the process, reflecting some concepts in the SPIFFE architecture. There are other ways an agent may participate. For example, the agent may not receive direct access to the workload private key but it may be the conduit for providing an encrypted private key which the workload can decrypt through a process that may involve attestation.<a href="#section-3.4.1-2.4.1" class="pilcrow">¶</a></p>
@@ -2227,34 +2207,62 @@ Components and interactions from previous scenarios are still relevant to this e
 </div>
 </section>
 </div>
-<div id="workload-and-service-authentication">
+<div id="workload-authentication">
 <section id="section-3.4.2">
           <h4 id="name-workload-and-service-authen">
 <a href="#section-3.4.2" class="section-number selfRef">3.4.2. </a><a href="#name-workload-and-service-authen" class="section-name selfRef">Workload and Service Authentication</a>
           </h4>
 <p id="section-3.4.2-1">One of the most basic use cases for workload identity is authentication of one workload to another. In many deployments, this is described operationally as one service making a request to another service as part of a larger, more complex application. The identifier in the credentials may identify a logical service, a workload that implements that service, or a specific workload instance, depending on the identity model chosen by the issuing trust domain. Following authentication, the identity of the peer can be used to enforce fine-grained authorization policies as described in <a href="#authorization" class="auto internal xref">Section 3.4.4</a> and generate audit trails as described in <a href="#audit-trails" class="auto internal xref">Section 3.4.5</a>.<a href="#section-3.4.2-1" class="pilcrow">¶</a></p>
 <p id="section-3.4.2-2">Authentication mechanisms are used to establish the identity of the peer before secure communication can proceed. The peer identity is carried in a workload identity credential, even when the credential represents a service-level identity rather than a particular workload instance.<a href="#section-3.4.2-2" class="pilcrow">¶</a></p>
-<p id="section-3.4.2-3">Workloads often obtain their credentials without relying on pre-provisioned long-lived secrets. Instead, short-lived credentials are established through mechanisms provided by the infrastructure that allow a workload to prove it is running in a given environment. Common delivery patterns are described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-workload-identity-practices-08#section-3" class="relref">Section 3</a> of [<a href="#I-D.ietf-wimse-workload-identity-practices" class="cite xref">I-D.ietf-wimse-workload-identity-practices</a>]</span>.<a href="#section-3.4.2-3" class="pilcrow">¶</a></p>
-<p id="section-3.4.2-4">Once credentials are issued, they are conveyed to peers using common security protocols. Typical mechanisms include:<a href="#section-3.4.2-4" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-3.4.2-5.1">
-              <p id="section-3.4.2-5.1.1">Mutual TLS authentication using X.509 certificate for both client and server as described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-s2s-protocol-07#section-4" class="relref">Section 4</a> of [<a href="#I-D.ietf-wimse-s2s-protocol" class="cite xref">I-D.ietf-wimse-s2s-protocol</a>]</span>.<a href="#section-3.4.2-5.1.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-3.4.2-5.2">
-              <p id="section-3.4.2-5.2.1">Application-layer authentication using cryptographic credentials passed within HTTP message as described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-s2s-protocol-07#section-3" class="relref">Section 3</a> of [<a href="#I-D.ietf-wimse-s2s-protocol" class="cite xref">I-D.ietf-wimse-s2s-protocol</a>]</span>.<a href="#section-3.4.2-5.2.1" class="pilcrow">¶</a></p>
-</li>
-          </ul>
-<p id="section-3.4.2-6">These mechanisms can also be used together. For example, a workload identity certificate can be used for transport-layer authentication to an intermediary, while an application-layer Workload Identity Token is used to authenticate the caller to the destination workload, as described in <a href="#layered-workload-authentication" class="auto internal xref">Section 3.4.3</a>.<a href="#section-3.4.2-6" class="pilcrow">¶</a></p>
-<p id="section-3.4.2-7">These authentication mechanisms establish a cryptographically verifiable identity for the communicating party, which can then be used for further policy enforcement.<a href="#section-3.4.2-7" class="pilcrow">¶</a></p>
-<p id="section-3.4.2-8"><a href="#arch-chain" class="auto internal xref">Figure 6</a> illustrates communication between workloads and services. Two aspects are important
+<p id="section-3.4.2-3">Workloads obtain their credentials as described in <a href="#credential-provisioning" class="auto internal xref">Section 3.4.1</a>. Common delivery patterns are described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-workload-identity-practices-09#section-3" class="relref">Section 3</a> of [<a href="#I-D.ietf-wimse-workload-identity-practices" class="cite xref">I-D.ietf-wimse-workload-identity-practices</a>]</span>.<a href="#section-3.4.2-3" class="pilcrow">¶</a></p>
+<p id="section-3.4.2-4">Once credentials are issued, the protocol binding determines how they are presented and how possession of the associated private key is demonstrated:<a href="#section-3.4.2-4" class="pilcrow">¶</a></p>
+<span id="name-workload-credentials-and-au"></span><div id="workload-authentication-bindings">
+<table class="center" id="table-3">
+            <caption>
+<a href="#table-3" class="selfRef">Table 3</a>:
+<a href="#name-workload-credentials-and-au" class="selfRef">Workload credentials and authentication protocol bindings.</a>
+            </caption>
+<thead>
+              <tr>
+                <th class="text-left" rowspan="1" colspan="1">Mechanism</th>
+                <th class="text-left" rowspan="1" colspan="1">Credential</th>
+                <th class="text-left" rowspan="1" colspan="1">Proof of possession</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">Mutual TLS <span>[<a href="#WIMSE-MTLS" class="cite xref">WIMSE-MTLS</a>]</span>
+</td>
+                <td class="text-left" rowspan="1" colspan="1">WIC</td>
+                <td class="text-left" rowspan="1" colspan="1">TLS handshake.</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">Workload Proof Token <span>[<a href="#WIMSE-WPT" class="cite xref">WIMSE-WPT</a>]</span>
+</td>
+                <td class="text-left" rowspan="1" colspan="1">WIT</td>
+                <td class="text-left" rowspan="1" colspan="1">A JWT signed with the workload's private key.</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">HTTP Message Signatures <span>[<a href="#WIMSE-HTTPSIG" class="cite xref">WIMSE-HTTPSIG</a>]</span>
+</td>
+                <td class="text-left" rowspan="1" colspan="1">WIT</td>
+                <td class="text-left" rowspan="1" colspan="1">An HTTP message signature using the workload's private key.</td>
+              </tr>
+            </tbody>
+          </table>
+</div>
+<p id="section-3.4.2-6">In each case, the recipient validates the credential and the accompanying proof according to the applicable specification.<a href="#section-3.4.2-6" class="pilcrow">¶</a></p>
+<p id="section-3.4.2-7">These mechanisms can also be used together. For example, a workload identity certificate can be used for transport-layer authentication to an intermediary, while an application-layer Workload Identity Token is used to authenticate the caller to the destination workload, as described in <a href="#layered-workload-authentication" class="auto internal xref">Section 3.4.3</a>.<a href="#section-3.4.2-7" class="pilcrow">¶</a></p>
+<p id="section-3.4.2-8">These authentication mechanisms establish a cryptographically verifiable identity for the communicating party, which can then be used for further policy enforcement.<a href="#section-3.4.2-8" class="pilcrow">¶</a></p>
+<p id="section-3.4.2-9"><a href="#arch-chain" class="auto internal xref">Figure 6</a> illustrates communication between workloads and services. Two aspects are important
 to highlight: First, there is a need to consider the interaction with workloads that are external
 to the trust domain (sometimes called cross-domain). Second, the interaction does
 not only occur between workloads that directly interact with each other but instead may also
-take place across intermediate workloads (in an end-to-end style).<a href="#section-3.4.2-8" class="pilcrow">¶</a></p>
+take place across intermediate workloads (in an end-to-end style).<a href="#section-3.4.2-9" class="pilcrow">¶</a></p>
 <span id="name-workload-to-workload-commun"></span><div id="arch-chain">
 <figure id="figure-6">
-            <div id="section-3.4.2-9.1">
-              <div class="alignLeft art-svg artwork" id="section-3.4.2-9.1.1">
+            <div id="section-3.4.2-10.1">
+              <div class="alignLeft art-svg artwork" id="section-3.4.2-10.1.1">
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" height="384" width="520" viewBox="0 0 520 384" class="diagram" text-anchor="middle" font-family="monospace" font-size="13px" stroke-linecap="round">
                   <path d="M 8,32 L 8,96" fill="none" stroke="black"></path>
                   <path d="M 8,144 L 8,352" fill="none" stroke="black"></path>
@@ -2308,7 +2316,7 @@ take place across intermediate workloads (in an end-to-end style).<a href="#sect
                     <text x="168" y="308">E2E</text>
                     <text x="352" y="308">E2E</text>
                   </g>
-                </svg><a href="#section-3.4.2-9.1.1" class="pilcrow">¶</a>
+                </svg><a href="#section-3.4.2-10.1.1" class="pilcrow">¶</a>
 </div>
 </div>
 <figcaption><a href="#figure-6" class="selfRef">Figure 6</a>:
@@ -2328,56 +2336,56 @@ take place across intermediate workloads (in an end-to-end style).<a href="#sect
 <figure id="figure-7">
             <div id="section-3.4.3-3.1">
               <div class="alignLeft art-svg artwork" id="section-3.4.3-3.1.1">
-<svg xmlns="http://www.w3.org/2000/svg" version="1.1" height="240" width="608" viewBox="0 0 608 240" class="diagram" text-anchor="middle" font-family="monospace" font-size="13px" stroke-linecap="round">
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" height="224" width="560" viewBox="0 0 560 224" class="diagram" text-anchor="middle" font-family="monospace" font-size="13px" stroke-linecap="round">
                   <path d="M 8,64 L 8,128" fill="none" stroke="black"></path>
                   <path d="M 56,136 L 56,192" fill="none" stroke="black"></path>
                   <path d="M 112,64 L 112,128" fill="none" stroke="black"></path>
-                  <path d="M 264,64 L 264,128" fill="none" stroke="black"></path>
-                  <path d="M 344,64 L 344,128" fill="none" stroke="black"></path>
-                  <path d="M 496,64 L 496,128" fill="none" stroke="black"></path>
-                  <path d="M 552,136 L 552,192" fill="none" stroke="black"></path>
-                  <path d="M 600,64 L 600,128" fill="none" stroke="black"></path>
+                  <path d="M 240,64 L 240,128" fill="none" stroke="black"></path>
+                  <path d="M 320,64 L 320,128" fill="none" stroke="black"></path>
+                  <path d="M 448,64 L 448,128" fill="none" stroke="black"></path>
+                  <path d="M 504,136 L 504,192" fill="none" stroke="black"></path>
+                  <path d="M 552,64 L 552,128" fill="none" stroke="black"></path>
                   <path d="M 8,64 L 112,64" fill="none" stroke="black"></path>
-                  <path d="M 264,64 L 344,64" fill="none" stroke="black"></path>
-                  <path d="M 496,64 L 600,64" fill="none" stroke="black"></path>
-                  <path d="M 120,80 L 256,80" fill="none" stroke="black"></path>
-                  <path d="M 352,80 L 488,80" fill="none" stroke="black"></path>
+                  <path d="M 240,64 L 320,64" fill="none" stroke="black"></path>
+                  <path d="M 448,64 L 552,64" fill="none" stroke="black"></path>
+                  <path d="M 120,80 L 232,80" fill="none" stroke="black"></path>
+                  <path d="M 328,80 L 440,80" fill="none" stroke="black"></path>
                   <path d="M 8,128 L 112,128" fill="none" stroke="black"></path>
-                  <path d="M 264,128 L 344,128" fill="none" stroke="black"></path>
-                  <path d="M 496,128 L 600,128" fill="none" stroke="black"></path>
-                  <path d="M 56,190 L 552,190" fill="none" stroke="black"></path>
-                  <path d="M 56,194 L 552,194" fill="none" stroke="black"></path>
-                  <polygon class="arrowhead" points="560,136 548,130.4 548,141.6" fill="black" transform="rotate(270,552,136)"></polygon>
-                  <polygon class="arrowhead" points="496,80 484,74.4 484,85.6" fill="black" transform="rotate(0,488,80)"></polygon>
-                  <polygon class="arrowhead" points="360,80 348,74.4 348,85.6" fill="black" transform="rotate(180,352,80)"></polygon>
-                  <polygon class="arrowhead" points="264,80 252,74.4 252,85.6" fill="black" transform="rotate(0,256,80)"></polygon>
+                  <path d="M 240,128 L 320,128" fill="none" stroke="black"></path>
+                  <path d="M 448,128 L 552,128" fill="none" stroke="black"></path>
+                  <path d="M 56,190 L 504,190" fill="none" stroke="black"></path>
+                  <path d="M 56,194 L 504,194" fill="none" stroke="black"></path>
+                  <polygon class="arrowhead" points="512,136 500,130.4 500,141.6" fill="black" transform="rotate(270,504,136)"></polygon>
+                  <polygon class="arrowhead" points="448,80 436,74.4 436,85.6" fill="black" transform="rotate(0,440,80)"></polygon>
+                  <polygon class="arrowhead" points="336,80 324,74.4 324,85.6" fill="black" transform="rotate(180,328,80)"></polygon>
+                  <polygon class="arrowhead" points="240,80 228,74.4 228,85.6" fill="black" transform="rotate(0,232,80)"></polygon>
                   <polygon class="arrowhead" points="128,80 116,74.4 116,85.6" fill="black" transform="rotate(180,120,80)"></polygon>
                   <polygon class="arrowhead" points="64,136 52,130.4 52,141.6" fill="black" transform="rotate(270,56,136)"></polygon>
                   <g class="text">
-                    <text x="192" y="36">Transport-layer</text>
-                    <text x="424" y="36">Transport-layer</text>
-                    <text x="188" y="52">authentication</text>
-                    <text x="420" y="52">authentication</text>
-                    <text x="164" y="68">(e.g.,</text>
-                    <text x="212" y="68">TLS)</text>
-                    <text x="396" y="68">(e.g.,</text>
-                    <text x="444" y="68">TLS)</text>
+                    <text x="176" y="36">Transport-layer</text>
+                    <text x="384" y="36">Transport-layer</text>
+                    <text x="172" y="52">authentication</text>
+                    <text x="380" y="52">authentication</text>
+                    <text x="156" y="68">(e.g.,</text>
+                    <text x="204" y="68">TLS)</text>
+                    <text x="364" y="68">(e.g.,</text>
+                    <text x="412" y="68">TLS)</text>
                     <text x="52" y="100">Workload</text>
                     <text x="96" y="100">A</text>
-                    <text x="304" y="100">Proxy</text>
-                    <text x="540" y="100">Workload</text>
-                    <text x="584" y="100">B</text>
-                    <text x="304" y="116">Gateway</text>
-                    <text x="192" y="180">Application-layer</text>
-                    <text x="324" y="180">authentication</text>
-                    <text x="400" y="180">and</text>
-                    <text x="448" y="180">context</text>
-                    <text x="180" y="212">(e.g.,</text>
-                    <text x="224" y="212">WIT</text>
-                    <text x="260" y="212">with</text>
-                    <text x="304" y="212">proof</text>
-                    <text x="340" y="212">of</text>
-                    <text x="400" y="212">possession)</text>
+                    <text x="280" y="100">Proxy</text>
+                    <text x="492" y="100">Workload</text>
+                    <text x="536" y="100">B</text>
+                    <text x="280" y="116">Gateway</text>
+                    <text x="176" y="180">Application-layer</text>
+                    <text x="308" y="180">authentication</text>
+                    <text x="384" y="180">and</text>
+                    <text x="432" y="180">context</text>
+                    <text x="164" y="212">(e.g.,</text>
+                    <text x="208" y="212">WIT</text>
+                    <text x="244" y="212">with</text>
+                    <text x="288" y="212">proof</text>
+                    <text x="324" y="212">of</text>
+                    <text x="384" y="212">possession)</text>
                   </g>
                 </svg><a href="#section-3.4.3-3.1.1" class="pilcrow">¶</a>
 </div>
@@ -2387,9 +2395,10 @@ take place across intermediate workloads (in an end-to-end style).<a href="#sect
             </figcaption></figure>
 </div>
 <p id="section-3.4.3-4">For example, Workload A may establish a mutually authenticated TLS connection to a gateway using a workload identity certificate. The gateway validates that Workload A is permitted to use the gateway and then forwards the request toward Workload B. Because the TLS connection from Workload A is terminated at the gateway, Workload B cannot rely solely on that transport-layer authentication to identify Workload A. Workload A can therefore include an application-layer credential, such as a WIT, allowing Workload B to authenticate the workload identity of the caller at the application layer.<a href="#section-3.4.3-4" class="pilcrow">¶</a></p>
-<p id="section-3.4.3-5">The workload identifiers used at different layers do not necessarily need to be identical. The transport-layer credential might identify a workload instance, node-local proxy, sidecar, or gateway, while the application-layer credential might identify the logical workload or service on whose behalf the request is made. Deployments need to define this relationship in policy, including when identifiers are expected to match, when one authenticated entity is allowed to act on behalf of another, and when the identities represent different roles in the request path. If intermediaries are allowed to inspect, replace, or augment workload identity or security context information, that behavior needs to be explicit and auditable.<a href="#section-3.4.3-5" class="pilcrow">¶</a></p>
-<p id="section-3.4.3-6">Layered authentication can improve security by allowing infrastructure components to authenticate and authorize use of the network path while allowing destination workloads to authenticate and authorize the application-layer caller. However, it can also introduce ambiguity if the identities are interpreted incorrectly. In particular, a destination workload <span class="bcp14">MUST NOT</span> assume that a transport-layer identity authenticated by an intermediary is the same as the application-layer caller identity unless that relationship is explicitly established by protocol or deployment policy.<a href="#section-3.4.3-6" class="pilcrow">¶</a></p>
-<p id="section-3.4.3-7">Audit records for layered authentication <span class="bcp14">SHOULD</span> record both the transport-layer identity and the application-layer identity when both are available and relevant. This allows operators to distinguish the workload or infrastructure component that established the secure channel from the workload or service identity used for application-layer authorization.<a href="#section-3.4.3-7" class="pilcrow">¶</a></p>
+<p id="section-3.4.3-5">Forwarding application-layer authentication through an intermediary requires the proof to identify the intended recipient and its protected data to remain verifiable. A WPT binds its associated WIT and accompanying authorization or context tokens as specified in <span>[<a href="#WIMSE-WPT" class="cite xref">WIMSE-WPT</a>]</span>, but does not provide general HTTP message integrity. HTTP Message Signatures protect the components specified by their profile and changes to a covered component invalidate the signature <span>[<a href="#WIMSE-HTTPSIG" class="cite xref">WIMSE-HTTPSIG</a>]</span>. If an intermediary uses its own credential and produces a new proof, the destination authenticates that intermediary. Any asserted relationship to the original caller requires separate validation under the applicable policy.<a href="#section-3.4.3-5" class="pilcrow">¶</a></p>
+<p id="section-3.4.3-6">The workload identifiers used at different layers do not necessarily need to be identical. The transport-layer credential might identify a workload instance, node-local proxy, sidecar, or gateway, while the application-layer credential might identify the logical workload or service on whose behalf the request is made. Deployments need to define this relationship in policy, including when identifiers are expected to match, when one authenticated entity is allowed to act on behalf of another, and when the identities represent different roles in the request path. If intermediaries are allowed to inspect, replace, or augment workload identity or security context information, that behavior needs to be explicit and auditable.<a href="#section-3.4.3-6" class="pilcrow">¶</a></p>
+<p id="section-3.4.3-7">Layered authentication can improve security by allowing infrastructure components to authenticate and authorize use of the network path while allowing destination workloads to authenticate and authorize the application-layer caller. However, it can also introduce ambiguity if the identities are interpreted incorrectly. In particular, a destination workload <span class="bcp14">MUST NOT</span> assume that a transport-layer identity authenticated by an intermediary is the same as the application-layer caller identity unless that relationship is explicitly established by protocol or deployment policy.<a href="#section-3.4.3-7" class="pilcrow">¶</a></p>
+<p id="section-3.4.3-8">Audit records for layered authentication <span class="bcp14">SHOULD</span> record both the transport-layer identity and the application-layer identity when both are available and relevant. This allows operators to distinguish the workload or infrastructure component that established the secure channel from the workload or service identity used for application-layer authorization.<a href="#section-3.4.3-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="authorization">
@@ -2398,11 +2407,11 @@ take place across intermediate workloads (in an end-to-end style).<a href="#sect
 <a href="#section-3.4.4" class="section-number selfRef">3.4.4. </a><a href="#name-service-authorization" class="section-name selfRef">Service Authorization</a>
           </h4>
 <p id="section-3.4.4-1">Once authentication has successfully established the identity of a peer, authorization mechanisms determine whether the authenticated identity is permitted to perform the requested action on the target workload or service. The authenticated identity may represent a logical service, a workload, or a specific workload instance, and authorization policy needs to be written with this distinction in mind.<a href="#section-3.4.4-1" class="pilcrow">¶</a></p>
-<p id="section-3.4.4-2">Authorization specified by WIMSE is context-aware. It relies on attributes carried in the security context, which may originate from upstream systems such as gateways or identity proxies. This context may be derived from end-user attributes, trust domain policies, or deployment-specific metadata (e.g., environment, service role, workload instance).<a href="#section-3.4.4-2" class="pilcrow">¶</a></p>
+<p id="section-3.4.4-2">Authorization policy may use the authenticated workload identity alone or combine it with security context from trusted sources, such as gateways or identity proxies. Relevant context may include end-user attributes, trust domain policies, or deployment-specific metadata (e.g., environment, service role, workload instance).<a href="#section-3.4.4-2" class="pilcrow">¶</a></p>
 <p id="section-3.4.4-3">Authorization decisions typically include:<a href="#section-3.4.4-3" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.4.4-4.1">
-              <p id="section-3.4.4-4.1.1">Validating the integrity and provenance of the security context.<a href="#section-3.4.4-4.1.1" class="pilcrow">¶</a></p>
+              <p id="section-3.4.4-4.1.1">Validating the integrity and provenance of any security context used in the decision.<a href="#section-3.4.4-4.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.4.4-4.2">
               <p id="section-3.4.4-4.2.1">Ensuring the authenticated identity has the correct role and attributes to access the requested API or resource.<a href="#section-3.4.4-4.2.1" class="pilcrow">¶</a></p>
@@ -2412,7 +2421,7 @@ take place across intermediate workloads (in an end-to-end style).<a href="#sect
 </li>
           </ul>
 <p id="section-3.4.4-5">Authorization checks may also incorporate delegation and impersonation semantics, as described in <a href="#delegation" class="auto internal xref">Section 3.4.7</a>, where upstream workloads are authorized to act on behalf of end-users or other services, within the scope of their issued credentials and policy.<a href="#section-3.4.4-5" class="pilcrow">¶</a></p>
-<p id="section-3.4.4-6">A key architectural consideration is where authorization is evaluated. For most workload-to-workload or service-to-service interactions (e.g., REST APIs, gRPC, or pub/sub flows), authorization is performed by the callee, ensuring that the target workload or service enforces its own access policies. But in some scenarios, such as database access or operations on complex back-end systems, authorization decisions may be too fine-grained or application-specific to be enforced by the subject of the operation. In these cases, authorization <span class="bcp14">MAY</span> be performed by the caller, provided that the caller has sufficient context and policy information to make a correct decision.<a href="#section-3.4.4-6" class="pilcrow">¶</a></p>
+<p id="section-3.4.4-6">Authorization is enforced by the resource-owning workload or by a trusted PEP acting on its behalf. Policy evaluation may be delegated to a PDP, including a component in the caller's environment, when the resource owner trusts that component. The resource owner needs to ensure that a remote decision is authentic, applies to the current request, and is enforced on every access path. Caller-side checks can provide additional controls, but knowledge of policy and context alone does not authorize a caller to grant itself access.<a href="#section-3.4.4-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="audit-trails">
@@ -2457,7 +2466,7 @@ take place across intermediate workloads (in an end-to-end style).<a href="#sect
               <p id="section-3.4.5-5.7.1">Delegation/impersonation metadata (if present)<a href="#section-3.4.5-5.7.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-3.4.5-6">To avoid inadvertent disclosure of sensitive information, workloads and services generating audit logs <span class="bcp14">MUST NOT</span> log secrets such as bearer tokens, private keys, or passwords. If logging of credential-related data is necessary for diagnostic or policy purposes, these values <span class="bcp14">MUST</span> be redacted, hashed, or otherwise sanitised to prevent misuse.<a href="#section-3.4.5-6" class="pilcrow">¶</a></p>
+<p id="section-3.4.5-6">To avoid inadvertent disclosure of sensitive information, workloads and services generating audit logs <span class="bcp14">MUST NOT</span> log secrets such as bearer tokens, private keys, or passwords. Implementations <span class="bcp14">MUST NOT</span> log raw, replayable proofs of possession by default. If logging of credential-related data is necessary for diagnostic or policy purposes, these values <span class="bcp14">MUST</span> be redacted, hashed, or otherwise sanitized to prevent misuse.<a href="#section-3.4.5-6" class="pilcrow">¶</a></p>
 <p id="section-3.4.5-7">WIMSE systems <span class="bcp14">SHOULD</span> ensure audit logs are tamper-evident and securely stored. Logs may be forwarded to centralized security information and event management (SIEM) systems to enable compliance, threat detection, and incident response.<a href="#section-3.4.5-7" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2466,7 +2475,7 @@ take place across intermediate workloads (in an end-to-end style).<a href="#sect
           <h4 id="name-security-context-establishm">
 <a href="#section-3.4.6" class="section-number selfRef">3.4.6. </a><a href="#name-security-context-establishm" class="section-name selfRef">Security Context Establishment and Propagation</a>
           </h4>
-<p id="section-3.4.6-1">In a typical system of workloads additional information is needed in order for the workload to perform its function. For example, it is common for a workload to require information about a user or other entity that originated the request. Other types of information may include information about the hardware or software that the workload is running or information about what processing and validation has already been done to the request. This type of information is part of the security context that the workload uses during authorization, accounting and auditing. This context is propagated and possibly augmented from workload to workload using tokens. The context may be associated with a specific source or target workload by binding it to a specific workload identifier. This may indicate that the context originated from a specific workload, or that only a specific workload may make use of the context. A workload may also use a workload identity credential to bind a context to one or more transaction so the receiver can verify which workload initiated the transaction and the context that was intended for the transaction.<a href="#section-3.4.6-1" class="pilcrow">¶</a></p>
+<p id="section-3.4.6-1">In a typical system of workloads additional information is needed in order for the workload to perform its function. For example, it is common for a workload to require information about a user or other entity that originated the request. Other types of information may include information about the hardware or software that the workload is running or information about what processing and validation has already been done to the request. This type of information is part of the security context that the workload uses during authorization, accounting and auditing. This context is propagated and possibly augmented from workload to workload using tokens. The context may be associated with a specific source or target workload by binding it to a specific workload identifier. This may indicate that the context originated from a specific workload, or that only a specific workload may make use of the context. A workload may also use a workload identity credential to bind a context to one or more transactions so the receiver can verify which workload initiated the transaction and the context that was intended for the transaction.<a href="#section-3.4.6-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="delegation">
@@ -2483,7 +2492,7 @@ take place across intermediate workloads (in an end-to-end style).<a href="#sect
 <a href="#section-3.4.8" class="section-number selfRef">3.4.8. </a><a href="#name-accessing-resources-in-othe" class="section-name selfRef">Accessing Resources in Other Trust Domains</a>
           </h4>
 <p id="section-3.4.8-1">When source workloads send authenticated requests to destination workloads or services, those destination workloads may rely on upstream dependencies to fulfill such requests. Such access patterns are increasingly common in a microservices architecture. While X.509 certificates can be used for point-to-point authentication, services that rely on upstream workloads for answers may use delegation and/or impersonation semantics as described in <span>[<a href="#OAUTH-TOKEN-XCHANGE" class="cite xref">OAUTH-TOKEN-XCHANGE</a>]</span>.<a href="#section-3.4.8-1" class="pilcrow">¶</a></p>
-<p id="section-3.4.8-2">WIMSE credentials constrain the subjects and actors identified in delegation and impersonation tokens to be bound by a trust domain, and to follow their issuing authorities' trust configurations. Upstream workloads should consider the security context of delegation and/or impersonation tokens within and across trust domains, when arriving at authorization decisions.<a href="#section-3.4.8-2" class="pilcrow">¶</a></p>
+<p id="section-3.4.8-2">WICs and WITs bind the presenting workload's identifier to a public key under its trust domain's trust configuration. They do not define the subjects or actor chains of separate delegation or impersonation tokens. A receiving workload validates each such token according to its format, issuer trust configuration, and applicable authorization policy, and checks any binding to the authenticated workload. The trust relationships for workload authentication and delegated authorization may differ.<a href="#section-3.4.8-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="asynchronous-and-batch-requests">
@@ -2491,7 +2500,7 @@ take place across intermediate workloads (in an end-to-end style).<a href="#sect
           <h4 id="name-asynchronous-and-batch-requ">
 <a href="#section-3.4.9" class="section-number selfRef">3.4.9. </a><a href="#name-asynchronous-and-batch-requ" class="section-name selfRef">Asynchronous and Batch Requests</a>
           </h4>
-<p id="section-3.4.9-1">Source workloads may send authenticated asynchronous and batch requests to destination workloads or services. A destination workload may need to fulfill such requests with requests to authorized upstream protected resources and workloads after the source workload credentials have expired. Credentials identifying the original source workload or service as subject may need to be obtained from the credential issuing authority with appropriately down-scoped context needed to access upstream workloads. These credentials should identify the workload performing the asynchronous computation as the actor in the actor chain, but may also identify other principals that the action is taken on behalf of. To mitigate risks associated with long-duration credentials, these credentials should be bound to the Workload Identity Credential, such as a workload identity certificate or Workload Identity Token (WIT), of the acting workload or service.<a href="#section-3.4.9-1" class="pilcrow">¶</a></p>
+<p id="section-3.4.9-1">Source workloads may submit asynchronous or batch requests that are executed after their original identity credentials expire. The executing workload obtains or renews its own WIC or WIT for workload authentication. Where continued delegated authority is required, an authorization service can issue a suitably scoped authorization or context token under deployment policy. That token may identify the originating principal as its subject and the executing workload as an actor, if the token format supports those semantics. Its acceptance and any binding to the executing workload are evaluated separately from validation of the WIC or WIT. Refreshing an identity credential does not, by itself, renew delegated authority. Deployments need to bound the lifetime of delegated authority and define how renewal, expiry, and revocation affect queued work.<a href="#section-3.4.9-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="cross-boundary-workload-identity">
@@ -2525,74 +2534,75 @@ take place across intermediate workloads (in an end-to-end style).<a href="#sect
           <h4 id="name-ai-and-ml-based-intermediar">
 <a href="#section-3.4.11" class="section-number selfRef">3.4.11. </a><a href="#name-ai-and-ml-based-intermediar" class="section-name selfRef">AI and ML-Based Intermediaries</a>
           </h4>
-<p id="section-3.4.11-1">Emerging agentic AI systems and other ML-based intermediaries introduce new considerations for workload identity and security context propagation. These systems often act as autonomous agents that perform tasks on behalf of an upstream principal (such as a user or service) and then invoke downstream workloads as part of multi-step workflows.<a href="#section-3.4.11-1" class="pilcrow">¶</a></p>
-<p id="section-3.4.11-2">From WIMSE perspective, AI intermediaries are a special case of delegated workloads (see <a href="#delegation" class="auto internal xref">Section 3.4.7</a>). They inherit the upstream principal's security context and are expected to operate strictly within the constraints of that delegation. When invoking downstream workloads, the agent <span class="bcp14">SHOULD</span> propagate the upstream security context, unless it has been explicitly authorized to translate or reduce its scope.<a href="#section-3.4.11-2" class="pilcrow">¶</a></p>
-<p id="section-3.4.11-3">In some cases, AI systems may generate requests that are not attributable to a specific upstream principal. Such autonomous actions <span class="bcp14">MUST</span> be clearly distinguished from delegated ones, for example by using separate workload identities or token scopes. Because AI intermediaries may chain requests across multiple services, there is an elevated risk of privilege escalation if security context is propagated beyond the intended trust domain. Mechanisms such as cryptographic binding of delegation tokens or attestation of intermediary behavior can help mitigate these risks.<a href="#section-3.4.11-3" class="pilcrow">¶</a></p>
-<p id="section-3.4.11-4">A further consideration arises when AI agents interact with other AI agents. In these cases, each agent may act both as a delegated workload and as a delegator, creating multi-hop delegation chains. To avoid ambiguity, each hop in the chain <span class="bcp14">MUST</span> explicitly scope and re-bind the security context so that downstream services can reliably evaluate provenance and authorization boundaries. Without such controls, there is a risk that a chain of AI-to-AI interactions could unintentionally extend authority far beyond what was originally granted.<a href="#section-3.4.11-4" class="pilcrow">¶</a></p>
+<p id="section-3.4.11-1">Emerging agentic AI systems and other ML-based intermediaries introduce new considerations for workload identity and security context propagation. These systems may act on behalf of an upstream principal (such as a user or service), or on their own behalf, and invoke downstream workloads as part of multi-step workflows. Agent identity and authorization scenarios are discussed in <span>[<a href="#WIMSE-AIMS" class="cite xref">WIMSE-AIMS</a>]</span>.<a href="#section-3.4.11-1" class="pilcrow">¶</a></p>
+<p id="section-3.4.11-2">When an AI intermediary acts on behalf of an upstream principal, it is a delegated workload (see <a href="#delegation" class="auto internal xref">Section 3.4.7</a>) and operates within the scope of that delegation. When invoking downstream workloads, the agent <span class="bcp14">SHOULD</span> propagate only the security context required and authorized for the downstream request. Where necessary, an authorized token service can translate or down-scope that context.<a href="#section-3.4.11-2" class="pilcrow">¶</a></p>
+<p id="section-3.4.11-3">In some cases, AI systems may generate requests that are not attributable to a specific upstream principal. Such autonomous actions <span class="bcp14">MUST</span> be clearly distinguishable from delegated ones, for example through separate workload identities or other attributes associated with the identity.<a href="#section-3.4.11-3" class="pilcrow">¶</a></p>
+<p id="section-3.4.11-4">Logically distinct agents that need to be independently audited, revoked, or subjected to policy <span class="bcp14">SHOULD NOT</span> share a workload identity.  When several logically distinct agents present the same workload credential, the authenticated principal remains the shared identity and the individual agent is not independently authenticated. Deployments that need individual agents to be distinguishable for audit, revocation, or downstream policy therefore need a way to identify a workload that is unique to a single logical agent and stable across that agent's requests.<a href="#section-3.4.11-4" class="pilcrow">¶</a></p>
+<p id="section-3.4.11-5">A further consideration arises when AI agents interact with other AI agents. In these cases, each agent may act both as a delegated workload and as a delegator, creating multi-hop delegation chains. To avoid ambiguity, each hop in the chain <span class="bcp14">MUST</span> explicitly scope and re-bind the security context so that downstream services can reliably evaluate provenance and authorization and trust boundaries. Without such controls, there is a risk that a chain of AI-to-AI interactions could unintentionally extend authority far beyond what was originally granted.<a href="#section-3.4.11-5" class="pilcrow">¶</a></p>
 <span id="name-ai-agent-communication"></span><div id="arch-ai">
 <figure id="figure-8">
-            <div id="section-3.4.11-5.1">
-              <div class="alignLeft art-svg artwork" id="section-3.4.11-5.1.1">
-<svg xmlns="http://www.w3.org/2000/svg" version="1.1" height="176" width="648" viewBox="0 0 648 176" class="diagram" text-anchor="middle" font-family="monospace" font-size="13px" stroke-linecap="round">
+            <div id="section-3.4.11-6.1">
+              <div class="alignLeft art-svg artwork" id="section-3.4.11-6.1.1">
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" height="160" width="560" viewBox="0 0 560 160" class="diagram" text-anchor="middle" font-family="monospace" font-size="13px" stroke-linecap="round">
                   <path d="M 8,32 L 8,80" fill="none" stroke="black"></path>
-                  <path d="M 48,88 L 48,144" fill="none" stroke="black"></path>
+                  <path d="M 32,88 L 32,144" fill="none" stroke="black"></path>
                   <path d="M 88,32 L 88,80" fill="none" stroke="black"></path>
-                  <path d="M 160,32 L 160,80" fill="none" stroke="black"></path>
-                  <path d="M 216,88 L 216,144" fill="none" stroke="black"></path>
-                  <path d="M 272,32 L 272,80" fill="none" stroke="black"></path>
-                  <path d="M 344,32 L 344,80" fill="none" stroke="black"></path>
-                  <path d="M 400,88 L 400,144" fill="none" stroke="black"></path>
-                  <path d="M 456,32 L 456,80" fill="none" stroke="black"></path>
-                  <path d="M 528,32 L 528,80" fill="none" stroke="black"></path>
-                  <path d="M 584,88 L 584,144" fill="none" stroke="black"></path>
-                  <path d="M 640,32 L 640,80" fill="none" stroke="black"></path>
+                  <path d="M 144,32 L 144,80" fill="none" stroke="black"></path>
+                  <path d="M 184,88 L 184,144" fill="none" stroke="black"></path>
+                  <path d="M 240,32 L 240,80" fill="none" stroke="black"></path>
+                  <path d="M 296,32 L 296,80" fill="none" stroke="black"></path>
+                  <path d="M 352,88 L 352,144" fill="none" stroke="black"></path>
+                  <path d="M 392,32 L 392,80" fill="none" stroke="black"></path>
+                  <path d="M 448,32 L 448,80" fill="none" stroke="black"></path>
+                  <path d="M 520,88 L 520,144" fill="none" stroke="black"></path>
+                  <path d="M 552,32 L 552,80" fill="none" stroke="black"></path>
                   <path d="M 8,32 L 88,32" fill="none" stroke="black"></path>
-                  <path d="M 160,32 L 272,32" fill="none" stroke="black"></path>
-                  <path d="M 344,32 L 456,32" fill="none" stroke="black"></path>
-                  <path d="M 528,32 L 640,32" fill="none" stroke="black"></path>
-                  <path d="M 88,48 L 152,48" fill="none" stroke="black"></path>
-                  <path d="M 272,48 L 336,48" fill="none" stroke="black"></path>
-                  <path d="M 456,48 L 520,48" fill="none" stroke="black"></path>
+                  <path d="M 144,32 L 240,32" fill="none" stroke="black"></path>
+                  <path d="M 296,32 L 392,32" fill="none" stroke="black"></path>
+                  <path d="M 448,32 L 552,32" fill="none" stroke="black"></path>
+                  <path d="M 88,48 L 136,48" fill="none" stroke="black"></path>
+                  <path d="M 240,48 L 288,48" fill="none" stroke="black"></path>
+                  <path d="M 392,48 L 440,48" fill="none" stroke="black"></path>
                   <path d="M 8,80 L 88,80" fill="none" stroke="black"></path>
-                  <path d="M 160,80 L 272,80" fill="none" stroke="black"></path>
-                  <path d="M 344,80 L 456,80" fill="none" stroke="black"></path>
-                  <path d="M 528,80 L 640,80" fill="none" stroke="black"></path>
-                  <path d="M 48,144 L 576,144" fill="none" stroke="black"></path>
-                  <polygon class="arrowhead" points="584,144 572,138.4 572,149.6" fill="black" transform="rotate(0,576,144)"></polygon>
-                  <polygon class="arrowhead" points="528,48 516,42.4 516,53.6" fill="black" transform="rotate(0,520,48)"></polygon>
-                  <polygon class="arrowhead" points="400,144 388,138.4 388,149.6" fill="black" transform="rotate(0,392,144)"></polygon>
-                  <polygon class="arrowhead" points="344,48 332,42.4 332,53.6" fill="black" transform="rotate(0,336,48)"></polygon>
-                  <polygon class="arrowhead" points="216,144 204,138.4 204,149.6" fill="black" transform="rotate(0,208,144)"></polygon>
-                  <polygon class="arrowhead" points="160,48 148,42.4 148,53.6" fill="black" transform="rotate(0,152,48)"></polygon>
+                  <path d="M 144,80 L 240,80" fill="none" stroke="black"></path>
+                  <path d="M 296,80 L 392,80" fill="none" stroke="black"></path>
+                  <path d="M 448,80 L 552,80" fill="none" stroke="black"></path>
+                  <path d="M 32,144 L 512,144" fill="none" stroke="black"></path>
+                  <polygon class="arrowhead" points="520,144 508,138.4 508,149.6" fill="black" transform="rotate(0,512,144)"></polygon>
+                  <polygon class="arrowhead" points="448,48 436,42.4 436,53.6" fill="black" transform="rotate(0,440,48)"></polygon>
+                  <polygon class="arrowhead" points="352,144 340,138.4 340,149.6" fill="black" transform="rotate(0,344,144)"></polygon>
+                  <polygon class="arrowhead" points="296,48 284,42.4 284,53.6" fill="black" transform="rotate(0,288,48)"></polygon>
+                  <polygon class="arrowhead" points="184,144 172,138.4 172,149.6" fill="black" transform="rotate(0,176,144)"></polygon>
+                  <polygon class="arrowhead" points="144,48 132,42.4 132,53.6" fill="black" transform="rotate(0,136,48)"></polygon>
                   <g class="text">
                     <text x="44" y="52">User</text>
                     <text x="72" y="52">/</text>
-                    <text x="188" y="52">AI</text>
-                    <text x="224" y="52">Agent</text>
-                    <text x="372" y="52">AI</text>
-                    <text x="408" y="52">Agent</text>
-                    <text x="580" y="52">Workload</text>
+                    <text x="164" y="52">AI</text>
+                    <text x="200" y="52">Agent</text>
+                    <text x="316" y="52">AI</text>
+                    <text x="352" y="52">Agent</text>
+                    <text x="500" y="52">Workload</text>
                     <text x="48" y="68">Service</text>
-                    <text x="204" y="68">(Agent</text>
-                    <text x="244" y="68">A)</text>
-                    <text x="388" y="68">(Agent</text>
-                    <text x="428" y="68">B)</text>
-                    <text x="588" y="68">Downstream</text>
-                    <text x="120" y="116">Initial</text>
-                    <text x="272" y="116">Delegated</text>
-                    <text x="320" y="116">/</text>
-                    <text x="356" y="116">Scoped</text>
-                    <text x="456" y="116">Delegated</text>
-                    <text x="504" y="116">/</text>
-                    <text x="540" y="116">Scoped</text>
-                    <text x="92" y="132">Security</text>
-                    <text x="160" y="132">Context</text>
-                    <text x="276" y="132">Security</text>
-                    <text x="344" y="132">context</text>
-                    <text x="460" y="132">Security</text>
-                    <text x="528" y="132">context</text>
+                    <text x="180" y="68">(Agent</text>
+                    <text x="220" y="68">A)</text>
+                    <text x="332" y="68">(Agent</text>
+                    <text x="372" y="68">B)</text>
+                    <text x="500" y="68">Downstream</text>
+                    <text x="104" y="116">Initial</text>
+                    <text x="232" y="116">Delegated</text>
+                    <text x="280" y="116">/</text>
+                    <text x="316" y="116">Scoped</text>
+                    <text x="400" y="116">Delegated</text>
+                    <text x="448" y="116">/</text>
+                    <text x="484" y="116">Scoped</text>
+                    <text x="76" y="132">Security</text>
+                    <text x="144" y="132">Context</text>
+                    <text x="236" y="132">Security</text>
+                    <text x="304" y="132">context</text>
+                    <text x="404" y="132">Security</text>
+                    <text x="472" y="132">context</text>
                   </g>
-                </svg><a href="#section-3.4.11-5.1.1" class="pilcrow">¶</a>
+                </svg><a href="#section-3.4.11-6.1.1" class="pilcrow">¶</a>
 </div>
 </div>
 <figcaption><a href="#figure-8" class="selfRef">Figure 8</a>:
@@ -2615,7 +2625,7 @@ take place across intermediate workloads (in an end-to-end style).<a href="#sect
         <h3 id="name-traffic-interception">
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-traffic-interception" class="section-name selfRef">Traffic Interception</a>
         </h3>
-<p id="section-4.1-1">Workloads communicating with applications may face different threats to traffic interception in different deployments. In many deployments security controls are deployed for internal communications at lower layers to reduce the risk of traffic observation and modification for network communications. When a security layer, such as TLS, is deployed in these environments. TLS may be terminated in various places, including the workload itself, and in various middleware devices, such as load balancers, gateways, proxies, and firewalls. Therefore, protection is provided only between each adjacent pair of TLS endpoints. There are no guarantees of confidentiality, integrity and correct identity passthrough in those middleware devices and services.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.1-1">Workloads communicating with applications may face different threats of traffic interception in different deployments. In many deployments security controls are deployed for internal communications at lower layers to reduce the risk of traffic observation and modification for network communications. When a security layer, such as TLS, is deployed in these environments, it may be terminated in various places, including the workload itself, and in various middleware devices, such as load balancers, gateways, proxies, and firewalls. Therefore, protection is provided only between each adjacent pair of TLS endpoints. There are no guarantees of confidentiality, integrity and correct identity passthrough in those middleware devices and services.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="information-disclosure">
@@ -2623,7 +2633,7 @@ take place across intermediate workloads (in an end-to-end style).<a href="#sect
         <h3 id="name-information-disclosure">
 <a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-information-disclosure" class="section-name selfRef">Information Disclosure</a>
         </h3>
-<p id="section-4.2-1">Observation and interception of network traffic is not the only means of disclosure in these systems. Other vectors of information leakage is through disclosure in log files and other observability and troubleshooting mechanisms. For example, an application may log the contents of HTTP headers containing JWT bearer tokens, user names, email addresses and other sensitive information. The information in these logs may be made available to other systems with less stringent access controls, which may result in this information falling into an attackers hands. This creates privacy risks and potential surface for reconnaissance attacks.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-1">Observation and interception of network traffic is not the only means of disclosure in these systems. Another vector of information leakage is disclosure in log files and other observability and troubleshooting mechanisms. For example, an application may log the contents of HTTP headers containing JWT bearer tokens, user names, email addresses and other sensitive information. The information in these logs may be made available to other systems with less stringent access controls, which may result in this information falling into an attacker's hands. This creates privacy risks and potential surface for reconnaissance attacks.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="binding">
@@ -2658,7 +2668,7 @@ take place across intermediate workloads (in an end-to-end style).<a href="#sect
         <h3 id="name-authentication-and-authoriz">
 <a href="#section-4.6" class="section-number selfRef">4.6. </a><a href="#name-authentication-and-authoriz" class="section-name selfRef">Authentication and Authorization</a>
         </h3>
-<p id="section-4.6-1">Authentication of a workload establishes that the presenter controls the key material associated with the credential and that the credential was issued under the authority of a trusted issuer. This is not sufficient, by itself, to determine whether the workload is permitted to access a resource or perform a requested action.<a href="#section-4.6-1" class="pilcrow">¶</a></p>
+<p id="section-4.6-1">With key-bound WIMSE credentials, authentication verifies both that the credential was issued by an issuer authorized for the workload identity and that the presenter provides the required proof of possession of the corresponding private key. Legacy bearer credential validation does not provide that proof-of-possession guarantee. Authentication alone is not sufficient to determine whether the workload is permitted to access a resource or perform a requested action.<a href="#section-4.6-1" class="pilcrow">¶</a></p>
 <p id="section-4.6-2">Access control requires a separate authorization decision. That decision needs to take into account the authenticated workload identity, the requested resource or operation, the applicable policy, and any relevant security context. The fact that a workload has a valid credential does not imply that it is authorized for all resources in the trust domain.<a href="#section-4.6-2" class="pilcrow">¶</a></p>
 <p id="section-4.6-3">Issuers, relying parties, gateways, and workloads need to avoid treating successful authentication as implicit authorization.<a href="#section-4.6-3" class="pilcrow">¶</a></p>
 </section>
@@ -2721,7 +2731,7 @@ take place across intermediate workloads (in an end-to-end style).<a href="#sect
 <a href="#section-6.2" class="section-number selfRef">6.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
         </h3>
 <dl class="references">
-<dt id="I-D.draft-ietf-oauth-identity-chaining">[I-D.draft-ietf-oauth-identity-chaining]</dt>
+<dt id="I-D.ietf-oauth-identity-chaining">[I-D.ietf-oauth-identity-chaining]</dt>
         <dd>
 <span class="refAuthor">Schwenkschuster, A.</span>, <span class="refAuthor">Kasselman, P.</span>, <span class="refAuthor">Burgin, K.</span>, <span class="refAuthor">Jenkins, M. J.</span>, <span class="refAuthor">Campbell, B.</span>, and <span class="refAuthor">A. Parecki</span>, <span class="refTitle">"OAuth Identity and Authorization Chaining Across Domains"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-identity-chaining-17</span>, <time datetime="2026-07-19" class="refDate">19 July 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-chaining-17">https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-chaining-17</a>&gt;</span>. </dd>
 <dd class="break"></dd>
@@ -2729,13 +2739,9 @@ take place across intermediate workloads (in an end-to-end style).<a href="#sect
         <dd>
 <span class="refAuthor">Tulshibagwale, A.</span>, <span class="refAuthor">Fletcher, G.</span>, and <span class="refAuthor">P. Kasselman</span>, <span class="refTitle">"Transaction Tokens"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-transaction-tokens-11</span>, <time datetime="2026-07-30" class="refDate">30 July 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-transaction-tokens-11">https://datatracker.ietf.org/doc/html/draft-ietf-oauth-transaction-tokens-11</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="I-D.ietf-wimse-s2s-protocol">[I-D.ietf-wimse-s2s-protocol]</dt>
-        <dd>
-<span class="refAuthor">Campbell, B.</span>, <span class="refAuthor">Salowey, J. A.</span>, <span class="refAuthor">Schwenkschuster, A.</span>, and <span class="refAuthor">Y. Sheffer</span>, <span class="refTitle">"WIMSE Workload-to-Workload Authentication"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-wimse-s2s-protocol-07</span>, <time datetime="2025-10-16" class="refDate">16 October 2025</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-s2s-protocol-07">https://datatracker.ietf.org/doc/html/draft-ietf-wimse-s2s-protocol-07</a>&gt;</span>. </dd>
-<dd class="break"></dd>
 <dt id="I-D.ietf-wimse-workload-identity-practices">[I-D.ietf-wimse-workload-identity-practices]</dt>
         <dd>
-<span class="refAuthor">Schwenkschuster, A.</span> and <span class="refAuthor">Y. Rosomakho</span>, <span class="refTitle">"Workload Identity Practices"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-wimse-workload-identity-practices-08</span>, <time datetime="2026-10-30" class="refDate">30 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-workload-identity-practices-08">https://datatracker.ietf.org/doc/html/draft-ietf-wimse-workload-identity-practices-08</a>&gt;</span>. </dd>
+<span class="refAuthor">Schwenkschuster, A.</span> and <span class="refAuthor">Y. Rosomakho</span>, <span class="refTitle">"Workload Identity Practices"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-wimse-workload-identity-practices-09</span>, <time datetime="2026-11-23" class="refDate">23 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-workload-identity-practices-09">https://datatracker.ietf.org/doc/html/draft-ietf-wimse-workload-identity-practices-09</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="OAUTH-TOKEN-XCHANGE">[OAUTH-TOKEN-XCHANGE]</dt>
         <dd>
@@ -2774,8 +2780,28 @@ take place across intermediate workloads (in an end-to-end style).<a href="#sect
 <span class="refTitle">"The SPIFFE Identity and Verifiable Identity Document"</span>, <time datetime="2025-05" class="refDate">May 2025</time>, <span>&lt;<a href="https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE-ID.md">https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE-ID.md</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="SPIRE">[SPIRE]</dt>
-      <dd>
+        <dd>
 <span class="refTitle">"SPIRE Concepts"</span>, <span>n.d.</span>, <span>&lt;<a href="https://spiffe.io/docs/latest/spire-about/spire-concepts/">https://spiffe.io/docs/latest/spire-about/spire-concepts/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="WIMSE-AIMS">[WIMSE-AIMS]</dt>
+        <dd>
+<span class="refAuthor">Kasselman, P.</span>, <span class="refAuthor">Lombardo, J.</span>, <span class="refAuthor">Rosomakho, Y.</span>, <span class="refAuthor">Campbell, B.</span>, <span class="refAuthor">Steele, N.</span>, and <span class="refAuthor">A. Parecki</span>, <span class="refTitle">"AI Identity Management System"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-wimse-aims-01</span>, <time datetime="2026-11-02" class="refDate">2 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-aims-01">https://datatracker.ietf.org/doc/html/draft-ietf-wimse-aims-01</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="WIMSE-CREDS">[WIMSE-CREDS]</dt>
+        <dd>
+<span class="refAuthor">Campbell, B.</span>, <span class="refAuthor">Salowey, J. A.</span>, <span class="refAuthor">Schwenkschuster, A.</span>, <span class="refAuthor">Sheffer, Y.</span>, and <span class="refAuthor">Y. Rosomakho</span>, <span class="refTitle">"WIMSE Workload Credentials"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-wimse-workload-creds-03</span>, <time datetime="2026-10-30" class="refDate">30 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-workload-creds-03">https://datatracker.ietf.org/doc/html/draft-ietf-wimse-workload-creds-03</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="WIMSE-HTTPSIG">[WIMSE-HTTPSIG]</dt>
+        <dd>
+<span class="refAuthor">Salowey, J. A.</span> and <span class="refAuthor">Y. Sheffer</span>, <span class="refTitle">"WIMSE Workload-to-Workload Authentication with HTTP Signatures"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-wimse-http-signature-09</span>, <time datetime="2026-11-20" class="refDate">20 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-http-signature-09">https://datatracker.ietf.org/doc/html/draft-ietf-wimse-http-signature-09</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="WIMSE-MTLS">[WIMSE-MTLS]</dt>
+        <dd>
+<span class="refAuthor">Salowey, J. A.</span> and <span class="refAuthor">Y. Rosomakho</span>, <span class="refTitle">"Workload Authentication Using Mutual TLS"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-wimse-mutual-tls-03</span>, <time datetime="2026-10-24" class="refDate">24 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-mutual-tls-03">https://datatracker.ietf.org/doc/html/draft-ietf-wimse-mutual-tls-03</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="WIMSE-WPT">[WIMSE-WPT]</dt>
+      <dd>
+<span class="refAuthor">Campbell, B.</span> and <span class="refAuthor">A. Schwenkschuster</span>, <span class="refTitle">"WIMSE Workload Proof Token"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-wimse-wpt-02</span>, <time datetime="2026-08-27" class="refDate">27 August 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-wpt-02">https://datatracker.ietf.org/doc/html/draft-ietf-wimse-wpt-02</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
