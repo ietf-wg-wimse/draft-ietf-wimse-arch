@@ -52,13 +52,13 @@ informative:
 
 --- abstract
 
-The increasing prevalence of cloud computing and micro service architectures has led to the rise of complex software functions being built and deployed as workloads, where a workload is defined as software executing for a specific purpose, potentially comprising one or more running instances.  This document discusses an architecture for designing and standardizing protocols and payloads for conveying workload identity and security context information.
+The increasing prevalence of cloud computing and microservice architectures has led to the rise of complex software functions being built and deployed as workloads, where a workload is defined as software executing for a specific purpose, potentially comprising one or more running instances.  This document discusses an architecture for designing and standardizing protocols and payloads for conveying workload identity and security context information.
 
 --- middle
 
 # Introduction
 
-The increasing prevalence of cloud computing and micro service architectures has led to the rise of complex software functions being built and deployed as systems composed of workloads, where a workload is defined as a logical software entity that executes for a specific purpose and may be represented at runtime by one or more workload instances.
+The increasing prevalence of cloud computing and microservice architectures has led to the rise of complex software functions being built and deployed as systems composed of workloads, where a workload is defined as a logical software entity that executes for a specific purpose and may be represented at runtime by one or more workload instances.
 
 Workloads are provisioned with identity credentials when they start and may also receive trust anchors and security context information. They use these credentials to authenticate communications and use identity and context information to make authorization decisions.
 
@@ -74,55 +74,43 @@ In the rest of the document we describe terminology and use cases, discuss detai
 
 This document uses the following terms:
 
-* Workload
+Workload:
+: A workload is an independently addressable and executable software entity that typically interacts with other parts of a larger system. It is a logical entity and need not correspond to a single running process. It may be implemented by one or more workload instances and may expose, consume, or participate in one or more services. Examples include microservices, containers, virtual machines (VMs), or serverless functions.
 
-A workload is an independently addressable and executable software entity that typically interacts with other parts of a larger system. It is a logical entity and need not correspond to a single running process. It may be implemented by one or more workload instances and may expose, consume, or participate in one or more services. Examples include microservices, containers, virtual machines (VMs), or serverless functions.
+Workload Instance:
+: A workload instance is a single running instantiation of a workload, such as a container, a VM, or a serverless invocation. Its lifetime can range from a fraction of a second to handle a single request to months or years for database services or machine learning training jobs. The number of instances of a workload may vary over time due to scaling, failover, or orchestration.
 
-* Workload Instance
+Service:
+: A service is a function, API, or capability exposed to other entities. A service may be implemented by a single workload, by multiple workload instances of the same workload, or by multiple workloads acting together. A service can have a stable identity that is distinct from the identity of any particular workload instance. When this document refers to service authentication or service authorization, it refers to authentication or authorization of the workload identity used to represent that service in a particular deployment.
 
-A workload instance is a single running instantiation of a workload, such as a container, a VM, or a serverless invocation. Its lifetime can range from a fraction of a second to handle a single request to months or years for database services or machine learning training jobs. The number of instances of a workload may vary over time due to scaling, failover, or orchestration.
+Application System:
+: An application system is a set of workloads, services, gateways, credential services, and related infrastructure that together implement an application or application function. An application system may be contained within a single trust domain or may interact with services in other trust domains.
 
-* Service
+Security Context:
+: A security context provides information needed for a workload to perform its function, often for authorization, accounting, or auditing. It may include user information, software and hardware information, or information about the request and its prior processing. Different pieces of context information may originate from different sources.
 
-A service is a function, API, or capability exposed to other entities. A service may be implemented by a single workload, by multiple workload instances of the same workload, or by multiple workloads acting together. A service can have a stable identity that is distinct from the identity of any particular workload instance. When this document refers to service authentication or service authorization, it refers to authentication or authorization of the workload identity used to represent that service in a particular deployment.
+Identity Proxy:
+: The identity proxy is an intermediary that can inspect, replace or augment workload identity and security context information. A transparent network service such as a security gateway may act as an identity proxy, or the role can be implemented in a service performing explicit connection processing, such as an ingress gateway or a Content Delivery Network (CDN) service. The identity proxy MAY introduce additional context based on source identifier, communication properties and administrative policy. This context MAY be communicated as a transaction token {{I-D.ietf-oauth-transaction-tokens}}.
 
-* Application System
+Remote Attestation:
+: The term "attestation", as defined in {{?RFC9683}}, refers to the process of generating and evaluating remote attestation Evidence. {{!RFC9334}} describes Evidence and the different communication patterns.
 
-An application system is a set of workloads, services, gateways, credential services, and related infrastructure that together implement an application or application function. An application system may be contained within a single trust domain or may interact with services in other trust domains.
+Workload Identity Credential:
+: A credential that contains a workload identifier ({{!WIMSE-ID=I-D.ietf-wimse-identifier}}) used for workload-to-workload authentication. The Workload Identity Certificate (WIC) and Workload Identity Token (WIT) defined in {{?WIMSE-CREDS=I-D.ietf-wimse-workload-creds}} bind a workload identifier to a public key. Their protocol bindings require proof of possession of the corresponding private key. Deployments may also accept legacy bearer credentials for interoperability, but these do not provide the same proof-of-possession guarantees. WITs always require proof of possession.
 
-* Security Context
+Trust Domain:
+: A trust domain is an administrative scope for workload identities. It defines an identity namespace and common policies for issuing and validating workload identity credentials. Credential issuance within a trust domain is managed by one or more authorized issuers. This scope is analogous to a Kerberos realm {{?RFC4120}}, but does not require a particular credential format or a single issuer. Trust domain identifiers are described in {{trust-domain}}.
 
-A security context provides information needed for a workload to perform its function, often for authorization, accounting, or auditing. It may include user information, software and hardware information, or information about the request and its prior processing. Different pieces of context information may originate from different sources.
+Issuer:
+: An issuer is an entity that issues workload identity credentials, such as Workload Identity Tokens or Workload Identity Certificates, on behalf of one or more trust domains. For JWT-based credentials, this corresponds to the issuer role described in {{?RFC9901}}. Identifier assignment and credential issuance may be performed by different components under the trust domain's policy. An issuer is a logical entity that may be implemented by multiple service instances and may use multiple signing keys. Its signing keys are distinct from the workload keys used to prove possession of workload identity credentials.
 
-* Identity Proxy
+Trust Anchor:
+: A trust anchor is a public key and associated data that a relying party explicitly accepts as authoritative for validating credentials within a defined scope, following the terminology in {{?RFC9397}} and {{?RFC6024}}. It can be used to verify credential signatures directly or to validate certificate paths. The associated data constrains the purposes and identity namespaces for which the key is authoritative.
 
-The identity proxy is an intermediary that can inspect, replace or augment workload identity and security context information. A transparent network service such as a security gateway may act as an identity proxy, or the role can be implemented in a service performing explicit connection processing, such as an ingress gateway or a Content Delivery Network (CDN) service. The identity proxy MAY introduce additional context based on source identifier, communication properties and administrative policy. This context MAY be communicated as a transaction token {{I-D.ietf-oauth-transaction-tokens}}.
+  Trust anchor information can be represented by an X.509 certificate, including a self-signed certificate, or by a raw public key with associated metadata. A securely provisioned cryptographic hash can identify the trusted certificate or public key. In that case, the relying party also needs to obtain the complete certificate or public key and verify it against the hash before using it for signature validation. A key, certificate, or hash does not establish trust by itself: its use for the intended trust domain and purpose must be explicitly authorized through trusted configuration. A certificate's self-signature does not provide that authorization.
 
-* Remote Attestation
-
-The term "attestation", as defined in {{?RFC9683}}, refers to the process of generating and evaluating remote attestation Evidence. {{!RFC9334}} describes Evidence and the different communication patterns.
-
-* Workload Identity Credential
-
-A credential that contains a workload identifier ({{!WIMSE-ID=I-D.ietf-wimse-identifier}}) used for workload-to-workload authentication. The Workload Identity Certificate (WIC) and Workload Identity Token (WIT) defined in {{?WIMSE-CREDS=I-D.ietf-wimse-workload-creds}} bind a workload identifier to a public key. Their protocol bindings require proof of possession of the corresponding private key. Deployments may also accept legacy bearer credentials for interoperability, but these do not provide the same proof-of-possession guarantees. WITs always require proof of possession.
-
-* Trust Domain
-
-A trust domain is an administrative scope for workload identities. It defines an identity namespace and common policies for issuing and validating workload identity credentials. Credential issuance within a trust domain is managed by one or more authorized issuers. This scope is analogous to a Kerberos realm {{?RFC4120}}, but does not require a particular credential format or a single issuer. Trust domain identifiers are described in {{trust-domain}}.
-
-* Issuer
-
-An issuer is an entity that issues workload identity credentials, such as Workload Identity Tokens or Workload Identity Certificates, on behalf of one or more trust domains. For JWT-based credentials, this corresponds to the issuer role described in {{?RFC9901}}. Identifier assignment and credential issuance may be performed by different components under the trust domain's policy. An issuer is a logical entity that may be implemented by multiple service instances and may use multiple signing keys. Its signing keys are distinct from the workload keys used to prove possession of workload identity credentials.
-
-* Trust Anchor
-
-A trust anchor is a public key and associated data that a relying party explicitly accepts as authoritative for validating credentials within a defined scope, following the terminology in {{?RFC9397}} and {{?RFC6024}}. It can be used to verify credential signatures directly or to validate certificate paths. The associated data constrains the purposes and identity namespaces for which the key is authoritative.
-
-Trust anchor information can be represented by an X.509 certificate, including a self-signed certificate, or by a raw public key with associated metadata. A securely provisioned cryptographic hash can identify the trusted certificate or public key. In that case, the relying party also needs to obtain the complete certificate or public key and verify it against the hash before using it for signature validation. A key, certificate, or hash does not establish trust by itself: its use for the intended trust domain and purpose must be explicitly authorized through trusted configuration. A certificate's self-signature does not provide that authorization.
-
-* Relying Party
-
-A relying party is an entity that uses verified identity or security information to make an application decision. For workload authentication, it validates a workload identity credential and relies on the authenticated identity. This role can be performed by a workload, a gateway, or another component acting on behalf of a workload.
+Relying Party:
+: A relying party is an entity that uses verified identity or security information to make an application decision. For workload authentication, it validates a workload identity credential and relies on the authenticated identity. This role can be performed by a workload, a gateway, or another component acting on behalf of a workload.
 
 # Architecture
 
@@ -171,9 +159,7 @@ Shared use of a signing key can be provided by a common signing service or by di
 
 ### Workload Identifier
 
-A workload identifier is a Uniform Resource Identifier (URI) that uniquely names a workload within a trust domain and is carried in workload identity credentials. Its format, syntax, comparison rules, and validation requirements are defined in {{WIMSE-ID}}.
-
-In addition the URI MUST include an authority that identifies the trust domain within which the identifier is scoped. The trust domain SHOULD be a fully qualified domain name belonging to the organization defining the trust domain to help provide uniqueness for the trust domain identifier. The scheme and scheme specific part are not defined by this specification. An example of an identifier format that conforms to this definition can be found in {{SPIFFE-ID}}.
+A workload identifier is a Uniform Resource Identifier (URI) that uniquely names a workload within a trust domain and is carried in workload identity credentials. Its format, syntax, comparison rules, and validation requirements are defined in {{WIMSE-ID}}. An example of an identifier format that conforms to this definition can be found in {{SPIFFE-ID}}.
 
 Two credentials containing the same workload identifier value represent the same workload only when validated under the same trust domain and issuer trust configuration.
 
@@ -183,7 +169,7 @@ A workload identifier MAY represent a logical workload, a service implemented by
 
 Workload identity credentials are provisioned directly to a workload or with assistance from an agent or the surrounding platform, as described in {{credential-provisioning}}.
 
-A WIC is an X.509 certificate and a WIT is a signed JWT, as defined in {{WIMSE-CREDS}}. Each contains a workload identifier and a public key. The corresponding private key is stored securely to prevent authorized access.
+A WIC is an X.509 certificate and a WIT is a signed JWT, as defined in {{WIMSE-CREDS}}. Each contains a workload identifier and a public key. The corresponding private key is stored securely to prevent unauthorized access.
 
 The workload presents the WIC or WIT during authentication and uses the associated private key to produce a proof of possession. The private key remains secret. The protocol bindings described in {{workload-authentication}} specify how this proof is produced and verified.
 
@@ -198,35 +184,35 @@ The appropriate lifetime of a workload identity credential and its associated ke
 ### Basic Workload Identity Scenario {#basic-workload-identity-scenario}
 
 ~~~aasvg
-                        +--------------------------------Trust Boundary---------------+
-                        |                                                             |
-                    .---+-.                                                           |
-                    | .---+-.         +--------------+                                |
-                    | |     |         |              |       (3)                      |
-                    | |     |     +--->  Workload 1  +-------------------+            |
-                    | |  G  |     |   |              |                   |            |
-                    | |  a  |     |   +-------^------+                   |            |
-                    | |  t  |     |           |                          |            |
-+------------+      | |  e  |     |           | (1)                      |            |
-|            | (2)  | |  w  | (3) |           |                          |            |
-| App Client +----->| |  a  +-----+   +-------+-------+                  |            |
-|            |      | |  y  |         |               |          +-------+------+     |
-+------------+      | |     +-----+   | CA/Credential |    (1)   |              |     |
-                    | |  S  | (4) |   |    Service    +---------->   Workload 3 |     |
-                    | |  e  |     |   |               |          |              |     |
-                    | |  r  |     |   +-------+-------+          +-------+------+     |
-                    | |  v  |     |           |                          |            |
-                    | |  i  |     |           | (1)                      |            |
-                    | |  c  |     |           |                          |            |
-                    | |  e  |     |   +-------v------+                   |            |
-                    | |     |     |   |              |      (4)          |            |
-                    | |     |     +--->  Workload 2  +-------------------+            |
-                    '-+     |         |              |                                |
-                      '-+---'         +--------------+                                |
-                        |                                                             |
-                        |                                                             |
-                        |                                                             |
-                        +-------------------------------------------------------------+
+                  +--------------------Trust Boundary---------------+
+                  |                                                 |
+              .---+-.                                               |
+              | .---+-.       +--------------+                      |
+              | |     |       |              |    (3)               |
+              | |     |     +->  Workload 1  +-------------+        |
+              | |  G  |     | |              |             |        |
+              | |  a  |     | +-------^------+             |        |
+              | |  t  |     |         |                    |        |
++-------+     | |  e  |     |         | (1)                |        |
+|  App  | (2) | |  w  | (3) |         |                    |        |
+| Client+---->| |  a  +-----+ +-------+-------+            |        |
+|       |     | |  y  |       |               |      +-----+------+ |
++-------+     | |     +-----+ | CA/Credential | (1)  |            | |
+              | |  S  | (4) | |    Service    +------> Workload 3 | |
+              | |  e  |     | |               |      |            | |
+              | |  r  |     | +-------+-------+      +-----+------+ |
+              | |  v  |     |         |                    |        |
+              | |  i  |     |         | (1)                |        |
+              | |  c  |     |         |                    |        |
+              | |  e  |     | +-------v------+             |        |
+              | |     |     | |              |   (4)       |        |
+              | |     |     +->  Workload 2  +-------------+        |
+              '-+     |       |              |                      |
+                '-+---'       +--------------+                      |
+                  |                                                 |
+                  |                                                 |
+                  |                                                 |
+                  +-------------------------------------------------+
 ~~~~
 {: #arch-basic title="Basic example workload application system."}
 
@@ -270,11 +256,11 @@ The client request is typically made over HTTPS, but other protocols may be used
 
 * (3) API request to workload 1
 
-The gateway is configured to forward requests to the correct workload.  The gateway often modifies the request to include specific authentication information about the application client and to remove any information that should not be forwarded internally.  The gateway authenticates the workload before forwarding the request.  This authentication usually uses TLS. The target workload may authenticate the gateway using TLS or some other means. As part of servicing the request the workload must make a request to another workload in the system.  In this scenario the workload is making a request to workload 3 over HTTPS.  Workload 1 may be able to authenticate the identity of workload 3 through the TLS protocol to ensure it is making a request of the right party.  Workload 3 will authenticate workload 1 using its workload identity credentials. If the Workload Identity Credentials are workload identity certificates then this can happen through TLS client authentication (mutual TLS). Alternatively, the workloads can use a JWT based authentication mechanism to authenticate one another. Workload 3 can use the authenticated identity of workload 1 to determine which APIs workload 1 is authorized to invoke, and to associated the authenticated identity with logs and other audit information.
+The gateway is configured to forward requests to the correct workload.  The gateway often modifies the request to include specific authentication information about the application client and to remove any information that should not be forwarded internally.  The gateway authenticates the workload before forwarding the request.  This authentication usually uses TLS. The target workload may authenticate the gateway using TLS or some other means. As part of servicing the request the workload must make a request to another workload in the system.  In this scenario the workload is making a request to workload 3 over HTTPS.  Workload 1 may be able to authenticate the identity of workload 3 through the TLS protocol to ensure it is making a request of the right party.  Workload 3 will authenticate workload 1 using its workload identity credentials. If the Workload Identity Credentials are workload identity certificates then this can happen through TLS client authentication (mutual TLS). Alternatively, the workloads can use a JWT based authentication mechanism to authenticate one another. Workload 3 can use the authenticated identity of workload 1 to determine which APIs workload 1 is authorized to invoke, and to associate the authenticated identity with logs and other audit information.
 
 * (4) API request to workload 2
 
-Similarly to the previous flow, the gateway may determine that for another API call, the application client's request needs to be handled by workload 2. The case behaves the same as the previous flow except that the gateway may need to authenticate workload 2 before forwarding traffic to it. Workload 3 will then authorize and audit the request based on the authenticated identity of workload 2. Workload 2 and workload 1 may be authorized to use different APIs on workload 3. If workload 1 or 2 makes an API request that it is not authorized for, then workload 3 will reject the request.
+Similarly to the previous flow, the gateway may determine that for another API call, the application client's request needs to be handled by workload 2. This case behaves the same as the previous flow, with the gateway authenticating workload 2 before forwarding traffic to it. Workload 3 will then authorize and audit the request based on the authenticated identity of workload 2. Workload 2 and workload 1 may be authorized to use different APIs on workload 3. If workload 1 or 2 makes an API request that it is not authorized for, then workload 3 will reject the request.
 
 ### Context and workload Identity
 
@@ -388,7 +374,7 @@ Components and interactions from previous scenarios are still relevant to this e
 
 * Infrastructure Service - this service is often part of the application, but it is managed by an infrastructure provider and may require different information to access it.
 
-* External Service - this service is distinct from the application and hosted in a separate trust domain.  This trust domain often has different access requirements that workloads in the internal trust domain.
+* External Service - this service is distinct from the application and hosted in a separate trust domain.  This trust domain often has different access requirements than workloads in the internal trust domain.
 
 Some example interactions in this scenario:
 
@@ -400,13 +386,13 @@ Some example interactions in this scenario:
 
 * (4) Workload 1 contacts Workload 2 to perform an operation. This request is accompanied by a security context as in the other scenarios.
 
-* (5) Workload 2 determines it needs to communicate with an external service. In order to gain access to this service it must first obtain a token/credential (t) that it can use externally. It authenticates to the token service using its workload identity credential and provides the security context (c). The token service determines what type of externally usable token to issue to the workload for use with the external token service. Workload authentication is omitted from the diagram for simplicity. (c) consistently denotes security context.
+* (5) Workload 2 determines it needs to communicate with an external service. In order to gain access to this service it must first obtain a token/credential (t) that it can use externally. It authenticates to the token service using its workload identity credential and provides the security context (c). The token service determines what type of externally usable token to issue to the workload for use with the external token service. Workload authentication is omitted from the diagram for simplicity.
 
 * (6) Workload 2 uses this new token/credential (t) to request an access token (a) for the external service from the external token service.
 
 * (7) Workload 2 uses the access token (a) to access the external service in the other trust domain.
 
-There can be variations on cross domain workflows. For example, in step 3 the workload was able to use its Workload Identity Credentials to directly access an infrastructure service. It also may be possible for an workload to request an access token for an external service using its Workload Identity Credentials directly with an external token service.
+There can be variations on cross domain workflows. For example, in step 3 the workload was able to use its Workload Identity Credentials to directly access an infrastructure service. It also may be possible for a workload to request an access token for an external service using its Workload Identity Credentials directly with an external token service.
 
 ## Message Flow and Policy Enforcement in the Basic Scenario {#arch-basic-ops}
 
@@ -447,11 +433,11 @@ The high-level message flow is as follows:
 
 1. Workload A and Workload B each obtain a workload identity credential from the CA/credential service before using that credential for authentication. The timing, lifetime, and refresh behavior of these credentials are deployment-specific. Normally credentials operate on a slower lifecycle than application requests.
 2. A transport connection is set up for the call. It may use mutual TLS and workload identity certificates, or another transport security mechanism.
-3. Workload A sends a request to Workload B. This may include application-layer authentication using a Workload Identity Token and proof of possession, as defined in the credentials and protocol documents. Workload B authenticates Workload A.
+3. Workload A sends a request to Workload B. This may include application-layer authentication using a Workload Identity Token and proof of possession, as defined in {{WIMSE-CREDS}}, {{WIMSE-WPT}}, and {{WIMSE-HTTPSIG}}. Workload B authenticates Workload A.
 4. Workload B authorizes the request. The PEP enforces the decision, optionally consulting a PDP. Policy details and message-level authorization formats are out of scope for this architecture.
 5. Workload B returns a response to Workload A, which may be an error or success.
 
-Depending on the protocol binding, peer authentication may occur during step (2) at the transport layer, during step (3) at the application layer, or both, as in the other scenarios in this section.
+Depending on the protocol binding, peer authentication may occur during step (2) at the transport layer, during step (3) at the application layer, or both, as in the scenarios in {{workload-identity-system-scenarios}}.
 
 ## Workload Identity Use Cases
 
@@ -515,7 +501,7 @@ One of the most basic use cases for workload identity is authentication of one w
 
 Authentication mechanisms are used to establish the identity of the peer before secure communication can proceed. The peer identity is carried in a workload identity credential, even when the credential represents a service-level identity rather than a particular workload instance.
 
-Workloads often obtain their credentials without relying on pre-provisioned long-lived secrets. Instead, short-lived credentials are established through mechanisms provided by the infrastructure that allow a workload to prove it is running in a given environment. Common delivery patterns are described in {{Section 3 of ?I-D.ietf-wimse-workload-identity-practices}}.
+Workloads obtain their credentials as described in {{credential-provisioning}}. Common delivery patterns are described in {{Section 3 of ?I-D.ietf-wimse-workload-identity-practices}}.
 
 Once credentials are issued, the protocol binding determines how they are presented and how possession of the associated private key is demonstrated:
 
@@ -526,7 +512,7 @@ Once credentials are issued, the protocol binding determines how they are presen
 | HTTP Message Signatures {{?WIMSE-HTTPSIG=I-D.ietf-wimse-http-signature}} | WIT | An HTTP message signature using the workload's private key. |
 {: #workload-authentication-bindings title="Workload credentials and authentication protocol bindings."}
 
-Both HTTP-based application-layer mechanisms convey the WIT in the Workload-Identity-Token header field. The WPT binding carries the proof in the Authorization field using the WPT scheme. The HTTP Message Signature binding carries the proof in the Signature-Input and Signature fields. In each case, the recipient validates the WIT and the accompanying proof according to the applicable specification.
+In each case, the recipient validates the credential and the accompanying proof according to the applicable specification.
 
 These mechanisms can also be used together. For example, a workload identity certificate can be used for transport-layer authentication to an intermediary, while an application-layer Workload Identity Token is used to authenticate the caller to the destination workload, as described in {{layered-workload-authentication}}.
 
@@ -570,18 +556,18 @@ Some deployments use workload identity credentials at more than one layer of the
 This pattern is common when infrastructure components terminate or originate transport connections on behalf of workloads. In such deployments, the transport-layer credential authenticates the workload, proxy, gateway, or sidecar for the purpose of establishing a secure channel across a particular network segment. The application-layer credential authenticates the workload identity that is relevant to the receiving application. These two authentication events may involve different peers, different trust anchors, and different authorization policies.
 
 ~~~aasvg
-                 Transport-layer              Transport-layer
-                 authentication               authentication
- +------------+   (e.g., TLS)    +---------+   (e.g., TLS)    +------------+
- |            |<---------------->|         |<---------------->|            |
- | Workload A |                  |  Proxy  |                  | Workload B |
- |            |                  | Gateway |                  |            |
- +-----+------+                  +---------+                  +------+-----+
-       ^                                                             ^
-       |                                                             |
-       |        Application-layer authentication and context         |
-       +=============================================================+
-                    (e.g., WIT with proof of possession)
+              Transport-layer           Transport-layer
+              authentication            authentication
++------------+  (e.g., TLS)  +---------+  (e.g., TLS)  +------------+
+|            |<------------->|         |<------------->|            |
+| Workload A |               |  Proxy  |               | Workload B |
+|            |               | Gateway |               |            |
++-----+------+               +---------+               +------+-----+
+      ^                                                       ^
+      |                                                       |
+      |      Application-layer authentication and context     |
+      +=======================================================+
+                 (e.g., WIT with proof of possession)
 ~~~~
 {: #arch-layered-auth title="Layered workload authentication through an intermediary."}
 
@@ -631,13 +617,13 @@ Audit records may include:
 * Security context claims
 * Delegation/impersonation metadata (if present)
 
-To avoid inadvertent disclosure of sensitive information, workloads and services generating audit logs MUST NOT log secrets such as bearer tokens, private keys, or passwords. Implementations MUST NOT log raw, replayable proofs of possession by default. If logging of credential-related data is necessary for diagnostic or policy purposes, these values MUST be redacted, hashed, or otherwise sanitised to prevent misuse.
+To avoid inadvertent disclosure of sensitive information, workloads and services generating audit logs MUST NOT log secrets such as bearer tokens, private keys, or passwords. Implementations MUST NOT log raw, replayable proofs of possession by default. If logging of credential-related data is necessary for diagnostic or policy purposes, these values MUST be redacted, hashed, or otherwise sanitized to prevent misuse.
 
 WIMSE systems SHOULD ensure audit logs are tamper-evident and securely stored. Logs may be forwarded to centralized security information and event management (SIEM) systems to enable compliance, threat detection, and incident response.
 
 ### Security Context Establishment and Propagation {#seccontext}
 
-In a typical system of workloads additional information is needed in order for the workload to perform its function. For example, it is common for a workload to require information about a user or other entity that originated the request. Other types of information may include information about the hardware or software that the workload is running or information about what processing and validation has already been done to the request. This type of information is part of the security context that the workload uses during authorization, accounting and auditing. This context is propagated and possibly augmented from workload to workload using tokens. The context may be associated with a specific source or target workload by binding it to a specific workload identifier. This may indicate that the context originated from a specific workload, or that only a specific workload may make use of the context. A workload may also use a workload identity credential to bind a context to one or more transaction so the receiver can verify which workload initiated the transaction and the context that was intended for the transaction.
+In a typical system of workloads additional information is needed in order for the workload to perform its function. For example, it is common for a workload to require information about a user or other entity that originated the request. Other types of information may include information about the hardware or software that the workload is running or information about what processing and validation has already been done to the request. This type of information is part of the security context that the workload uses during authorization, accounting and auditing. This context is propagated and possibly augmented from workload to workload using tokens. The context may be associated with a specific source or target workload by binding it to a specific workload identifier. This may indicate that the context originated from a specific workload, or that only a specific workload may make use of the context. A workload may also use a workload identity credential to bind a context to one or more transactions so the receiver can verify which workload initiated the transaction and the context that was intended for the transaction.
 
 ### Delegation and Impersonation {#delegation}
 
@@ -651,7 +637,7 @@ WICs and WITs bind the presenting workload's identifier to a public key under it
 
 ### Asynchronous and Batch Requests
 
-Source workloads may submit asynchronous or batch requests that are executed after their original identity credentials expire. The executing workload obtains or renews its own WIC or WIT for workload authentication. Where continued delegated authority is required, an authorization service can issue a suitably scoped authorization or context token under deployment policy. That token may identify the originating principal as its subject and the executing workload as an actor, if the token format supports those semantics. Its acceptance and any binding to the executing workload are evaluated separately from validation of the WIC or WIT. Refreshing an identity credential does not, by itself, renew delegated authority. Deployments need to bind the lifetime of delegated authority and define how renewal, expiry, and revocation affect queued work.
+Source workloads may submit asynchronous or batch requests that are executed after their original identity credentials expire. The executing workload obtains or renews its own WIC or WIT for workload authentication. Where continued delegated authority is required, an authorization service can issue a suitably scoped authorization or context token under deployment policy. That token may identify the originating principal as its subject and the executing workload as an actor, if the token format supports those semantics. Its acceptance and any binding to the executing workload are evaluated separately from validation of the WIC or WIT. Refreshing an identity credential does not, by itself, renew delegated authority. Deployments need to bound the lifetime of delegated authority and define how renewal, expiry, and revocation affect queued work.
 
 ### Cross-boundary Workload Identity
 
@@ -682,14 +668,14 @@ Logically distinct agents that need to be independently audited, revoked, or sub
 A further consideration arises when AI agents interact with other AI agents. In these cases, each agent may act both as a delegated workload and as a delegator, creating multi-hop delegation chains. To avoid ambiguity, each hop in the chain MUST explicitly scope and re-bind the security context so that downstream services can reliably evaluate provenance and authorization and trust boundaries. Without such controls, there is a risk that a chain of AI-to-AI interactions could unintentionally extend authority far beyond what was originally granted.
 
 ~~~aasvg
-   +---------+        +-------------+        +-------------+        +-------------+
-   |  User / +------->|  AI Agent   +------->|  AI Agent   +------->|  Workload   |
-   | Service |        |  (Agent A)  |        |  (Agent B)  |        |  Downstream |
-   +---------+        +-------------+        +-------------+        +-------------+
-        |                    |                      |                      |
-        |     Initial        |  Delegated / Scoped  |  Delegated / Scoped  |
-        | Security Context   |   Security context   |   Security context   |
-        +------------------->+--------------------->+--------------------->|
++---------+      +-----------+      +-----------+      +------------+
+|  User / +----->| AI Agent  +----->| AI Agent  +----->|  Workload  |
+| Service |      | (Agent A) |      | (Agent B) |      | Downstream |
++---------+      +-----------+      +-----------+      +------------+
+   |                  |                    |                    |
+   |     Initial      | Delegated / Scoped | Delegated / Scoped |
+   | Security Context |  Security context  |  Security context  |
+   +----------------->+------------------->+------------------->|
 ~~~~
 {: #arch-ai title="AI agent communication"}
 
@@ -697,11 +683,11 @@ A further consideration arises when AI agents interact with other AI agents. In 
 
 ## Traffic Interception
 
-Workloads communicating with applications may face different threats to traffic interception in different deployments. In many deployments security controls are deployed for internal communications at lower layers to reduce the risk of traffic observation and modification for network communications. When a security layer, such as TLS, is deployed in these environments. TLS may be terminated in various places, including the workload itself, and in various middleware devices, such as load balancers, gateways, proxies, and firewalls. Therefore, protection is provided only between each adjacent pair of TLS endpoints. There are no guarantees of confidentiality, integrity and correct identity passthrough in those middleware devices and services.
+Workloads communicating with applications may face different threats of traffic interception in different deployments. In many deployments security controls are deployed for internal communications at lower layers to reduce the risk of traffic observation and modification for network communications. When a security layer, such as TLS, is deployed in these environments, it may be terminated in various places, including the workload itself, and in various middleware devices, such as load balancers, gateways, proxies, and firewalls. Therefore, protection is provided only between each adjacent pair of TLS endpoints. There are no guarantees of confidentiality, integrity and correct identity passthrough in those middleware devices and services.
 
 ## Information Disclosure
 
-Observation and interception of network traffic is not the only means of disclosure in these systems. Other vectors of information leakage is through disclosure in log files and other observability and troubleshooting mechanisms. For example, an application may log the contents of HTTP headers containing JWT bearer tokens, user names, email addresses and other sensitive information. The information in these logs may be made available to other systems with less stringent access controls, which may result in this information falling into an attackers hands. This creates privacy risks and potential surface for reconnaissance attacks.
+Observation and interception of network traffic is not the only means of disclosure in these systems. Another vector of information leakage is disclosure in log files and other observability and troubleshooting mechanisms. For example, an application may log the contents of HTTP headers containing JWT bearer tokens, user names, email addresses and other sensitive information. The information in these logs may be made available to other systems with less stringent access controls, which may result in this information falling into an attacker's hands. This creates privacy risks and potential surface for reconnaissance attacks.
 
 ## Workload Identity Binding to Tokens {#binding}
 
