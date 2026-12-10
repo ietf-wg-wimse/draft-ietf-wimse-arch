@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-24T09:37:30.067376+00:00",
+  "timestamp": "2026-12-10T14:10:37.974016+00:00",
   "repo": "ietf-wg-wimse/draft-ietf-wimse-arch",
   "labels": [
     {
@@ -7164,6 +7164,32 @@
           "comments": []
         }
       ]
+    },
+    {
+      "number": 146,
+      "id": "PR_kwDOLPTb0M8AAAABVK1rCw",
+      "title": "Editorial consistency changes.",
+      "url": "https://github.com/ietf-wg-wimse/draft-ietf-wimse-arch/pull/146",
+      "state": "OPEN",
+      "author": "hannestschofenig",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "",
+      "createdAt": "2026-12-08T15:21:11Z",
+      "updatedAt": "2026-12-08T15:21:12Z",
+      "baseRepository": "ietf-wg-wimse/draft-ietf-wimse-arch",
+      "baseRefName": "main",
+      "baseRefOid": "fb13f4832e1b2aa9d01c89dee8319642faaefee2",
+      "headRepository": "ietf-wg-wimse/draft-ietf-wimse-arch",
+      "headRefName": "editorial",
+      "headRefOid": "22de6a76d3877301f1fe661e56f8c1da2f024810",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
     }
   ]
 }
